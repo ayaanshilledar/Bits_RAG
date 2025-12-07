@@ -1,0 +1,572 @@
+{
+    "students": [
+        {
+            "universityId": "2023A7PS001U",
+            "name": "Ahmed Al Mansouri",
+            "email": "student1@dubai.bits-pilani.ac.in",
+            "program": "B.E. Computer Science",
+            "campus": "Dubai",
+            "yearOfStudy": 2,
+            "semester": "Spring 2025",
+            "enrollmentDate": "2023-08-15",
+            "financialInfo": {
+                "totalFees": 85000,
+                "currency": "AED",
+                "feesBreakdown": {
+                    "tuition": 75000,
+                    "hostel": 8000,
+                    "mess": 2000
+                },
+                "paidAmount": 60000,
+                "dueAmount": 25000,
+                "dueDate": "2025-01-15",
+                "paymentHistory": [
+                    {
+                        "date": "2024-08-20",
+                        "amount": 40000,
+                        "type": "Tuition Fee - Semester 1",
+                        "status": "Completed"
+                    },
+                    {
+                        "date": "2024-12-15",
+                        "amount": 20000,
+                        "type": "Partial Payment - Semester 2",
+                        "status": "Completed"
+                    }
+                ],
+                "scholarship": {
+                    "name": "Merit Scholarship",
+                    "amount": 10000,
+                    "status": "Active"
+                }
+            },
+            "academicRecords": {
+                "currentCGPA": 8.75,
+                "currentSemesterGPA": 9.10,
+                "totalCredits": 60,
+                "currentSemesterCourses": [
+                    {
+                        "courseCode": "CS F211",
+                        "courseName": "Data Structures and Algorithms",
+                        "credits": 4,
+                        "instructor": "Dr. Priya Sharma",
+                        "midtermGrade": "A",
+                        "attendance": "92%"
+                    },
+                    {
+                        "courseCode": "CS F212",
+                        "courseName": "Database Systems",
+                        "credits": 4,
+                        "instructor": "Dr. Rajesh Kumar",
+                        "midtermGrade": "A-",
+                        "attendance": "88%"
+                    },
+                    {
+                        "courseCode": "MATH F211",
+                        "courseName": "Discrete Mathematics",
+                        "credits": 3,
+                        "instructor": "Dr. Sarah Ahmed",
+                        "midtermGrade": "B+",
+                        "attendance": "85%"
+                    },
+                    {
+                        "courseCode": "CS F213",
+                        "courseName": "Object-Oriented Programming",
+                        "credits": 4,
+                        "instructor": "Dr. Mohammed Youssef",
+                        "midtermGrade": "A",
+                        "attendance": "95%"
+                    },
+                    {
+                        "courseCode": "HUM F111",
+                        "courseName": "Technical Writing",
+                        "credits": 2,
+                        "instructor": "Prof. Lisa Chen",
+                        "midtermGrade": "A-",
+                        "attendance": "90%"
+                    }
+                ],
+                "previousSemesters": [
+                    {
+                        "semester": "Fall 2024",
+                        "GPA": 8.40,
+                        "courses": [
+                            {
+                                "courseCode": "CS F111",
+                                "courseName": "Computer Programming",
+                                "credits": 4,
+                                "grade": "A",
+                                "gradePoints": 10
+                            },
+                            {
+                                "courseCode": "MATH F111",
+                                "courseName": "Mathematics I",
+                                "credits": 4,
+                                "grade": "B+",
+                                "gradePoints": 8
+                            },
+                            {
+                                "courseCode": "PHY F111",
+                                "courseName": "Mechanics",
+                                "credits": 3,
+                                "grade": "A-",
+                                "gradePoints": 9
+                            },
+                            {
+                                "courseCode": "CHEM F111",
+                                "courseName": "General Chemistry",
+                                "credits": 3,
+                                "grade": "B",
+                                "gradePoints": 7
+                            }
+                        ]
+                    }
+                ],
+                "academicStanding": "Good Standing",
+                "warnings": []
+            },
+            "schedule": {
+                "weeklyTimetable": [
+                    {
+                        "day": "Monday",
+                        "classes": [
+                            {
+                                "time": "08:00-09:00",
+                                "course": "CS F211 - Data Structures",
+                                "room": "C-103",
+                                "type": "Lecture"
+                            },
+                            {
+                                "time": "10:00-11:00",
+                                "course": "CS F212 - Database Systems",
+                                "room": "C-205",
+                                "type": "Lecture"
+                            },
+                            {
+                                "time": "14:00-16:00",
+                                "course": "CS F213 Lab",
+                                "room": "Lab-1",
+                                "type": "Lab"
+                            }
+                        ]
+                    },
+                    {
+                        "day": "Tuesday",
+                        "classes": [
+                            {
+                                "time": "09:00-10:00",
+                                "course": "MATH F211 - Discrete Math",
+                                "room": "B-201",
+                                "type": "Lecture"
+                            },
+                            {
+                                "time": "11:00-12:00",
+                                "course": "CS F211 - Tutorial",
+                                "room": "C-104",
+                                "type": "Tutorial"
+                            },
+                            {
+                                "time": "15:00-16:00",
+                                "course": "HUM F111 - Technical Writing",
+                                "room": "A-301",
+                                "type": "Lecture"
+                            }
+                        ]
+                    },
+                    {
+                        "day": "Wednesday",
+                        "classes": [
+                            {
+                                "time": "08:00-09:00",
+                                "course": "CS F211 - Data Structures",
+                                "room": "C-103",
+                                "type": "Lecture"
+                            },
+                            {
+                                "time": "10:00-11:00",
+                                "course": "CS F213 - OOP",
+                                "room": "C-107",
+                                "type": "Lecture"
+                            },
+                            {
+                                "time": "14:00-16:00",
+                                "course": "CS F211 Lab",
+                                "room": "Lab-2",
+                                "type": "Lab"
+                            }
+                        ]
+                    },
+                    {
+                        "day": "Thursday",
+                        "classes": [
+                            {
+                                "time": "09:00-10:00",
+                                "course": "MATH F211 - Discrete Math",
+                                "room": "B-201",
+                                "type": "Lecture"
+                            },
+                            {
+                                "time": "11:00-12:00",
+                                "course": "CS F212 - Database Systems",
+                                "room": "C-205",
+                                "type": "Lecture"
+                            }
+                        ]
+                    },
+                    {
+                        "day": "Friday",
+                        "classes": [
+                            {
+                                "time": "08:00-09:00",
+                                "course": "CS F213 - OOP",
+                                "room": "C-107",
+                                "type": "Lecture"
+                            },
+                            {
+                                "time": "10:00-11:00",
+                                "course": "HUM F111 - Technical Writing",
+                                "room": "A-301",
+                                "type": "Lecture"
+                            }
+                        ]
+                    }
+                ],
+                "upcomingExams": [
+                    {
+                        "date": "2025-01-20",
+                        "time": "09:00-12:00",
+                        "course": "CS F211 - Data Structures",
+                        "type": "Comprehensive Exam",
+                        "room": "Main Hall",
+                        "topics": [
+                            "Arrays and Linked Lists",
+                            "Stacks and Queues",
+                            "Trees and Graphs",
+                            "Sorting Algorithms",
+                            "Hash Tables"
+                        ]
+                    },
+                    {
+                        "date": "2025-01-22",
+                        "time": "14:00-17:00",
+                        "course": "CS F212 - Database Systems",
+                        "type": "Comprehensive Exam",
+                        "room": "Exam Hall B",
+                        "topics": [
+                            "ER Modeling",
+                            "SQL Queries",
+                            "Normalization",
+                            "Transactions",
+                            "Indexing"
+                        ]
+                    },
+                    {
+                        "date": "2025-01-25",
+                        "time": "09:00-12:00",
+                        "course": "MATH F211 - Discrete Math",
+                        "type": "Comprehensive Exam",
+                        "room": "Main Hall",
+                        "topics": [
+                            "Set Theory",
+                            "Graph Theory",
+                            "Combinatorics",
+                            "Logic and Proofs"
+                        ]
+                    }
+                ],
+                "assignments": [
+                    {
+                        "course": "CS F211",
+                        "title": "Implement Binary Search Tree",
+                        "dueDate": "2025-01-10",
+                        "status": "Pending",
+                        "weightage": "10%"
+                    },
+                    {
+                        "course": "CS F212",
+                        "title": "Design Database Schema for E-commerce",
+                        "dueDate": "2025-01-12",
+                        "status": "Pending",
+                        "weightage": "15%"
+                    },
+                    {
+                        "course": "HUM F111",
+                        "title": "Technical Report on AI Ethics",
+                        "dueDate": "2025-01-15",
+                        "status": "Submitted",
+                        "weightage": "20%"
+                    }
+                ]
+            },
+            "hostelInfo": {
+                "hostelName": "Meera Bhawan",
+                "roomNumber": "B-204",
+                "roomType": "Double Occupancy",
+                "roommate": "Raj Patel (2023A7PS003U)",
+                "checkInDate": "2023-08-10",
+                "warden": "Dr. Fatima Al Hashimi",
+                "wardenContact": "+971-4-XXXX-XXXX",
+                "messSubscription": "Vegetarian Plan",
+                "currentMessBill": 2000,
+                "messTimings": {
+                    "breakfast": "07:00-09:30",
+                    "lunch": "12:00-14:30",
+                    "snacks": "16:00-17:30",
+                    "dinner": "19:00-21:30"
+                }
+            },
+            "libraryInfo": {
+                "cardNumber": "LIB2023001",
+                "booksIssued": [
+                    {
+                        "title": "Introduction to Algorithms (CLRS)",
+                        "author": "Cormen, Leiserson, Rivest, Stein",
+                        "issueDate": "2024-12-01",
+                        "dueDate": "2025-01-15",
+                        "status": "Issued"
+                    },
+                    {
+                        "title": "Database System Concepts",
+                        "author": "Silberschatz, Korth, Sudarshan",
+                        "issueDate": "2024-12-05",
+                        "dueDate": "2025-01-20",
+                        "status": "Issued"
+                    }
+                ],
+                "finesPending": 0,
+                "accessHours": "24/7 (with student ID)"
+            },
+            "extracurriculars": [
+                {
+                    "name": "Coding Club",
+                    "role": "Member",
+                    "joinDate": "2023-09-01"
+                },
+                {
+                    "name": "IEEE Student Branch",
+                    "role": "Technical Team",
+                    "joinDate": "2024-01-15"
+                },
+                {
+                    "name": "Football Team",
+                    "role": "Player",
+                    "joinDate": "2023-09-10"
+                }
+            ],
+            "advisorInfo": {
+                "name": "Dr. Priya Sharma",
+                "department": "Computer Science",
+                "email": "priya.sharma@dubai.bits-pilani.ac.in",
+                "officeHours": "Mon, Wed 14:00-16:00",
+                "officeLocation": "Faculty Block, Room 305"
+            }
+        },
+        {
+            "universityId": "2023A7PS002U",
+            "name": "Sara Khan",
+            "email": "student2@dubai.bits-pilani.ac.in",
+            "program": "B.E. Electronics and Communication Engineering",
+            "campus": "Dubai",
+            "yearOfStudy": 2,
+            "semester": "Spring 2025",
+            "enrollmentDate": "2023-08-15",
+            "financialInfo": {
+                "totalFees": 85000,
+                "currency": "AED",
+                "feesBreakdown": {
+                    "tuition": 75000,
+                    "hostel": 8000,
+                    "mess": 2000
+                },
+                "paidAmount": 85000,
+                "dueAmount": 0,
+                "dueDate": null,
+                "paymentHistory": [
+                    {
+                        "date": "2024-08-15",
+                        "amount": 85000,
+                        "type": "Full Payment - Semester 2",
+                        "status": "Completed"
+                    }
+                ],
+                "scholarship": null
+            },
+            "academicRecords": {
+                "currentCGPA": 9.20,
+                "currentSemesterGPA": 9.50,
+                "totalCredits": 58,
+                "currentSemesterCourses": [
+                    {
+                        "courseCode": "EC F211",
+                        "courseName": "Signals and Systems",
+                        "credits": 4,
+                        "instructor": "Dr. Ahmed Hassan",
+                        "midtermGrade": "A",
+                        "attendance": "96%"
+                    },
+                    {
+                        "courseCode": "EC F212",
+                        "courseName": "Electronic Devices",
+                        "credits": 4,
+                        "instructor": "Dr. Meera Patel",
+                        "midtermGrade": "A",
+                        "attendance": "94%"
+                    },
+                    {
+                        "courseCode": "MATH F211",
+                        "courseName": "Probability and Statistics",
+                        "credits": 3,
+                        "instructor": "Dr. John Smith",
+                        "midtermGrade": "A",
+                        "attendance": "98%"
+                    }
+                ],
+                "academicStanding": "Dean's List",
+                "warnings": []
+            },
+            "schedule": {
+                "upcomingExams": [
+                    {
+                        "date": "2025-01-21",
+                        "time": "09:00-12:00",
+                        "course": "EC F211 - Signals and Systems",
+                        "type": "Comprehensive Exam",
+                        "room": "Exam Hall A"
+                    }
+                ],
+                "assignments": [
+                    {
+                        "course": "EC F211",
+                        "title": "Fourier Transform Analysis Lab",
+                        "dueDate": "2025-01-13",
+                        "status": "Pending",
+                        "weightage": "15%"
+                    }
+                ]
+            },
+            "hostelInfo": {
+                "hostelName": "Ganga Bhawan",
+                "roomNumber": "A-108",
+                "roomType": "Single Occupancy",
+                "messSubscription": "Non-Vegetarian Plan"
+            }
+        },
+        {
+            "universityId": "2023A7PS003U",
+            "name": "Raj Patel",
+            "email": "student3@dubai.bits-pilani.ac.in",
+            "program": "B.E. Mechanical Engineering",
+            "campus": "Dubai",
+            "yearOfStudy": 2,
+            "semester": "Spring 2025",
+            "enrollmentDate": "2023-08-15",
+            "financialInfo": {
+                "totalFees": 85000,
+                "currency": "AED",
+                "feesBreakdown": {
+                    "tuition": 75000,
+                    "hostel": 8000,
+                    "mess": 2000
+                },
+                "paidAmount": 70000,
+                "dueAmount": 15000,
+                "dueDate": "2025-01-20",
+                "paymentHistory": [
+                    {
+                        "date": "2024-08-20",
+                        "amount": 50000,
+                        "type": "Tuition Fee - Partial",
+                        "status": "Completed"
+                    },
+                    {
+                        "date": "2024-11-10",
+                        "amount": 20000,
+                        "type": "Installment Payment",
+                        "status": "Completed"
+                    }
+                ]
+            },
+            "academicRecords": {
+                "currentCGPA": 7.80,
+                "currentSemesterGPA": 8.20,
+                "totalCredits": 62,
+                "currentSemesterCourses": [
+                    {
+                        "courseCode": "ME F211",
+                        "courseName": "Thermodynamics",
+                        "credits": 4,
+                        "instructor": "Dr. Vikram Singh",
+                        "midtermGrade": "B+",
+                        "attendance": "82%"
+                    },
+                    {
+                        "courseCode": "ME F212",
+                        "courseName": "Fluid Mechanics",
+                        "credits": 4,
+                        "instructor": "Dr. Sanjay Kumar",
+                        "midtermGrade": "A-",
+                        "attendance": "88%"
+                    },
+                    {
+                        "courseCode": "MATH F212",
+                        "courseName": "Differential Equations",
+                        "credits": 3,
+                        "instructor": "Dr. Lisa Wong",
+                        "midtermGrade": "B",
+                        "attendance": "80%"
+                    }
+                ],
+                "academicStanding": "Good Standing",
+                "warnings": [
+                    {
+                        "type": "Attendance Warning",
+                        "course": "MATH F212",
+                        "message": "Attendance below 85%. Please improve to avoid DX grade.",
+                        "date": "2024-12-15"
+                    }
+                ]
+            },
+            "schedule": {
+                "upcomingExams": [
+                    {
+                        "date": "2025-01-23",
+                        "time": "14:00-17:00",
+                        "course": "ME F211 - Thermodynamics",
+                        "type": "Comprehensive Exam",
+                        "room": "Engineering Block Hall"
+                    },
+                    {
+                        "date": "2025-01-24",
+                        "time": "09:00-12:00",
+                        "course": "ME F212 - Fluid Mechanics",
+                        "type": "Comprehensive Exam",
+                        "room": "Main Hall"
+                    }
+                ],
+                "assignments": [
+                    {
+                        "course": "ME F211",
+                        "title": "Heat Transfer Problem Set",
+                        "dueDate": "2025-01-14",
+                        "status": "Pending",
+                        "weightage": "12%"
+                    },
+                    {
+                        "course": "ME F212",
+                        "title": "CFD Simulation Project",
+                        "dueDate": "2025-01-18",
+                        "status": "In Progress",
+                        "weightage": "20%"
+                    }
+                ]
+            },
+            "hostelInfo": {
+                "hostelName": "Meera Bhawan",
+                "roomNumber": "B-204",
+                "roomType": "Double Occupancy",
+                "roommate": "Ahmed Al Mansouri (2023A7PS001U)",
+                "messSubscription": "Vegetarian Plan"
+            }
+        }
+    ]
+}

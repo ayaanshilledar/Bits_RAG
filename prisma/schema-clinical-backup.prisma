@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id          String   @id @default(cuid())
+  patientId   String   @unique
+  name        String
+  phone       String
+  address     String?
+  age         Int?
+  gender      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reports     Report[]
+  vitals      Vitals[]
+  analytics   AnalyticsCache[]
+}
+
+model Report {
+  id              String   @id @default(cuid())
+  patientId       String
+  patient         Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  diagnosis       String?
+  structuredJson  Json
+  generatedPdfUrl String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([patientId])
+  @@index([createdAt])
+}
+
+model Vitals {
+  id              String   @id @default(cuid())
+  patientId       String
+  patient         Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  date            DateTime @default(now())
+  bloodPressure   String?  // Format: "120/80"
+  systolic        Int?
+  diastolic       Int?
+  sugarLevels     Json?    // { fasting: 90, postprandial: 140 }
+  weight          Float?
+  temperature     Float?
+  heartRate       Int?
+  cholesterol     Json?    // { ldl: 100, hdl: 50, triglycerides: 150 }
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([patientId])
+  @@index([date])
+}
+
+model AnalyticsCache {
+  id          String   @id @default(cuid())
+  patientId   String
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  chartType   String   // "glucose", "blood_pressure", "heart_rate", "weight", "cholesterol", "medication"
+  cachedSvg   String?  @db.Text
+  cachedPng   String?  @db.Text
+  lastUpdated DateTime @default(now()) @updatedAt
+
+  @@unique([patientId, chartType])
+  @@index([patientId])
+}
+
+model Doctor {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+

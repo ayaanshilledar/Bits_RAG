@@ -1,0 +1,59 @@
+≡ƒº¬ Testing RAG Pipeline Connection...
+Γ£à Connected to ChromaDB
+≡ƒô¥ Adding test document (using Gemini Embeddings)...
+≡ƒöæ Gemini Key Present: true Length: 39
+Error generating embedding: GoogleGenerativeAIError: [429 Too Many Requests] You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/usage?tab=rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+≡ƒöì Searching for "dubai campus"...
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0 [{"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Learn more about Gemini API quotas","url":"https://ai.google.dev/gemini-api/docs/rate-limits"}]},{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerMinutePerUserPerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerMinutePerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerDayPerProjectPerModel-FreeTier"}]}]
+    at makeRequest (C:\Users\da888\Desktop\clinical sys\node_modules\@google\generative-ai\dist\index.js:216:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async embedContent (C:\Users\da888\Desktop\clinical sys\node_modules\@google\generative-ai\dist\index.js:767:22)
+    at async generateEmbedding (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:62:24)
+    at async Promise.all (index 1)
+    at async addDocumentToVectorStore (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:116:28)
+    at async testRAG (C:\Users\da888\Desktop\clinical sys\scripts\test-rag-connection.ts:21:9)
+Error adding document to vector store: Error: Failed to generate embedding
+    at generateEmbedding (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:66:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Promise.all (index 1)
+    at async addDocumentToVectorStore (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:116:28)
+    at async testRAG (C:\Users\da888\Desktop\clinical sys\scripts\test-rag-connection.ts:21:9)
+Γ¥î Failed to add document. Message:  to add document to vector store
+Stack: Error:  to add document to vector store
+    at addDocumentToVectorStore (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:140:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async testRAG (C:\Users\da888\Desktop\clinical sys\scripts\test-rag-connection.ts:21:9)
+Error generating embedding: GoogleGenerativeAIError: [429 Too Many Requests] You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/usage?tab=rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0 [{"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Learn more about Gemini API quotas","url":"https://ai.google.dev/gemini-api/docs/rate-limits"}]},{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerDayPerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerMinutePerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerMinutePerUserPerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier"}]}]
+    at makeRequest (C:\Users\da888\Desktop\clinical sys\node_modules\@google\generative-ai\dist\index.js:216:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async embedContent (C:\Users\da888\Desktop\clinical sys\node_modules\@google\generative-ai\dist\index.js:767:22)
+    at async generateEmbedding (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:62:24)
+    at async Promise.all (index 0)
+Error generating embedding: GoogleGenerativeAIError: [429 Too Many Requests] You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/usage?tab=rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0
+* Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 0 [{"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Learn more about Gemini API quotas","url":"https://ai.google.dev/gemini-api/docs/rate-limits"}]},{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerMinutePerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerMinutePerUserPerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier"},{"quotaMetric":"generativelanguage.googleapis.com/embed_content_free_tier_requests","quotaId":"EmbedContentRequestsPerDayPerProjectPerModel-FreeTier"}]}]
+    at makeRequest (C:\Users\da888\Desktop\clinical sys\node_modules\@google\generative-ai\dist\index.js:216:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async embedContent (C:\Users\da888\Desktop\clinical sys\node_modules\@google\generative-ai\dist\index.js:767:22)
+    at async generateEmbedding (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:62:24)
+    at async searchDocuments (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:165:32)
+    at async testRAG (C:\Users\da888\Desktop\clinical sys\scripts\test-rag-connection.ts:38:25)
+Error searching documents: Error: Failed to generate embedding
+    at generateEmbedding (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:66:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async searchDocuments (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:165:32)
+    at async testRAG (C:\Users\da888\Desktop\clinical sys\scripts\test-rag-connection.ts:38:25)
+Γ¥î Failed to search: Error: Failed to search documents
+    at searchDocuments (C:\Users\da888\Desktop\clinical sys\lib\chromadb.ts:185:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async testRAG (C:\Users\da888\Desktop\clinical sys\scripts\test-rag-connection.ts:38:25)
+≡ƒôè Stats: { totalDocuments: 0, collectionName: 'bits_gpt_documents_gemini' }

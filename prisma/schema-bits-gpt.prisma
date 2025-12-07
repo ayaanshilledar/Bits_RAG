@@ -1,0 +1,237 @@
+// BITS-GPT Prisma Schema
+// University AI Assistant Database Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model - supports Students, Faculty, Admin, Guest
+model User {
+  id            String   @id @default(cuid())
+  universityId  String   @unique // e.g., "2023A7PS001U"
+  email         String   @unique
+  name          String
+  role          UserRole @default(STUDENT)
+  
+  // Optional fields for different roles
+  program       String?  // e.g., "B.E. Computer Science"
+  department    String?  // For faculty/admin
+  campus        String   @default("Dubai") // Dubai, Pilani, Goa, Hyderabad
+  
+  // Auth
+  password      String?  // For local auth
+  ssoProvider   String?  // "google" | "microsoft"
+  ssoId         String?  // SSO unique identifier
+  
+  // Relations
+  chatSessions  ChatSession[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@index([email])
+  @@index([universityId])
+  @@index([role])
+}
+
+enum UserRole {
+  STUDENT
+  FACULTY
+  ADMIN
+  GUEST
+}
+
+// Chat Sessions - stores conversation history
+model ChatSession {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title       String?  // Auto-generated from first message
+  messages    ChatMessage[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Individual messages in a chat
+model ChatMessage {
+  id            String      @id @default(cuid())
+  sessionId     String
+  session       ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  
+  role          MessageRole // USER or ASSISTANT
+  content       String      @db.Text
+  
+  // Metadata
+  intent        QueryIntent? // GENERAL or PERSONAL
+  sources       Json?        // Array of source citations
+  tokensUsed    Int?
+  
+  createdAt     DateTime    @default(now())
+  
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum QueryIntent {
+  GENERAL   // Vector search from documents
+  PERSONAL  // ERP API call
+  MIXED     // Both
+}
+
+// Documents ingested into the vector store
+model Document {
+  id            String         @id @default(cuid())
+  
+  // Document info
+  title         String
+  category      DocumentCategory
+  filename      String
+  fileUrl       String?        // S3/storage URL
+  fileSize      Int?           // bytes
+  mimeType      String?
+  
+  // Vector DB reference
+  vectorStoreId String?        // ChromaDB collection ID
+  chunkCount    Int?           // Number of chunks created
+  
+  // Metadata
+  academicYear  String?        // e.g., "2024-2025"
+  semester      String?        // e.g., "Spring 2025"
+  department    String?
+  tags          String[]       // Searchable tags
+  
+  // Access control
+  isPublic      Boolean        @default(false)
+  allowedRoles  UserRole[]     // Empty = all roles
+  
+  // Status
+  status        DocumentStatus @default(PENDING)
+  processedAt   DateTime?
+  
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  createdBy     String?        // Admin user ID
+  
+  @@index([category])
+  @@index([status])
+  @@index([isPublic])
+}
+
+enum DocumentCategory {
+  ACADEMIC_REGULATIONS
+  COURSE_CATALOG
+  HOSTEL_RULES
+  MESS_MENU
+  LIBRARY_GUIDE
+  PLACEMENT_DATA
+  IT_SUPPORT
+  CLUB_INFO
+  EVENT_CALENDAR
+  GENERAL_INFO
+  POLICY
+  HANDBOOK
+}
+
+enum DocumentStatus {
+  PENDING      // Uploaded, not processed
+  PROCESSING   // Being chunked and embedded
+  COMPLETED    // Ready for queries
+  FAILED       // Processing error
+}
+
+// ERP integration logs (for debugging)
+model ERPRequestLog {
+  id            String   @id @default(cuid())
+  userId        String
+  endpoint      String   // Which ERP endpoint was called
+  queryType     String   // "financial", "academic", "schedule"
+  
+  // Request/Response
+  requestParams Json?
+  responseData  Json?
+  
+  // Metrics
+  statusCode    Int
+  latencyMs     Int
+  success       Boolean
+  errorMessage  String?  @db.Text
+  
+  createdAt     DateTime @default(now())
+  
+  @@index([userId])
+  @@index([success])
+  @@index([createdAt])
+}
+
+// System configuration
+model SystemConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   @db.Text
+  category  String   // "llm", "erp", "vector_db", "general"
+  
+  updatedAt DateTime @updatedAt
+  updatedBy String?  // Admin user ID
+  
+  @@index([category])
+}
+
+// Rate limiting
+model RateLimit {
+  id        String   @id @default(cuid())
+  userId    String
+  
+  // Limits
+  hourlyCount   Int      @default(0)
+  dailyCount    Int      @default(0)
+  
+  // Reset timestamps
+  hourlyReset   DateTime
+  dailyReset    DateTime
+  
+  updatedAt DateTime @updatedAt
+  
+  @@unique([userId])
+  @@index([userId])
+}
+
+// Analytics - track usage patterns
+model UsageAnalytics {
+  id              String   @id @default(cuid())
+  
+  // User info
+  userId          String?
+  userRole        UserRole?
+  
+  // Query info
+  queryIntent     QueryIntent?
+  queryCategory   String?
+  success         Boolean
+  
+  // Performance
+  responseTimeMs  Int
+  tokensUsed      Int?
+  
+  // Timestamp
+  timestamp       DateTime @default(now())
+  
+  @@index([timestamp])
+  @@index([userRole])
+  @@index([queryIntent])
+}
