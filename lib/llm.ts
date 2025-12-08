@@ -1,22 +1,5 @@
 // LLM Integration for BITS-GPT
-// Supports Google Gemini (primary), Claude 3 Haiku, and GPT-4o (fallback)
-
-import Anthropic from '@anthropic-ai/sdk';
-import OpenAI from 'openai';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-
-const LLM_PROVIDER = process.env.LLM_PROVIDER || 'gemini'; // 'gemini' | 'claude' | 'openai'
-
-// Initialize clients
-const anthropic = new Anthropic({
-    apiKey: process.env.ANTHROPIC_API_KEY || '',
-});
-
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY || '',
-});
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+// Supports Ollama (Local LLM) exclusively
 
 export interface ChatMessage {
     role: 'user' | 'assistant' | 'system';
@@ -31,109 +14,62 @@ export interface LLMResponse {
 }
 
 /**
- * Generate chat completion using Claude
+ * Generate chat completion using Ollama
  */
-async function generateWithClaude(
+async function generateWithOllama(
     messages: ChatMessage[],
     systemPrompt?: string,
     temperature: number = 0.7,
-    maxTokens: number = 1024
+    maxTokens: number = 512
 ): Promise<LLMResponse> {
-    try {
-        // Separate system messages from conversation
-        const conversationMessages = messages.filter(m => m.role !== 'system');
-        const system = systemPrompt || messages.find(m => m.role === 'system')?.content || '';
+    const ollamaUrl = process.env.OLLAMA_HOST || 'http://localhost:11434';
+    const model = process.env.OLLAMA_MODEL || process.env.OLLAMA_DEFAULT_MODEL || 'tinyllama';
 
-        const response = await anthropic.messages.create({
-            model: 'claude-3-haiku-20240307',
-            max_tokens: maxTokens,
-            temperature,
-            system,
-            messages: conversationMessages.map(m => ({
-                role: m.role as 'user' | 'assistant',
-                content: m.content,
-            })),
+    try {
+        // Combine system prompt with messages if needed, or send as system role if supported
+        // Ollama supports system messages
+        const allMessages = [];
+        if (systemPrompt) {
+            allMessages.push({ role: 'system', content: systemPrompt });
+        } else {
+            const sysMsg = messages.find(m => m.role === 'system');
+            if (sysMsg) allMessages.push(sysMsg);
+        }
+
+        // Add conversation messages
+        messages.filter(m => m.role !== 'system').forEach(m => {
+            allMessages.push({ role: m.role, content: m.content });
         });
 
-        return {
-            content: response.content[0].type === 'text' ? response.content[0].text : '',
-            tokensUsed: response.usage.input_tokens + response.usage.output_tokens,
-            model: response.model,
-            finishReason: response.stop_reason || 'end_turn',
-        };
-    } catch (error) {
-        console.error('Claude API error:', error);
-        throw new Error('Failed to generate response with Claude');
-    }
-}
-
-/**
- * Generate chat completion using Google Gemini
- */
-async function generateWithGemini(
-    messages: ChatMessage[],
-    systemPrompt?: string,
-    temperature: number = 0.7,
-    maxTokens: number = 1024
-): Promise<LLMResponse> {
-    try {
-        const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
-
-        // Combine system prompt with messages
-        const conversationMessages = messages.filter(m => m.role !== 'system');
-        const systemMessage = systemPrompt || messages.find(m => m.role === 'system')?.content || '';
-
-        // Format messages for Gemini
-        const prompt = systemMessage + '\n\n' + conversationMessages.map(m =>
-            `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`
-        ).join('\n\n') + '\n\nAssistant:';
-
-        const result = await model.generateContent(prompt);
-        const response = result.response;
-        const text = response.text();
-
-        return {
-            content: text,
-            tokensUsed: text.length / 4, // Approximate
-            model: 'gemini-pro',
-            finishReason: 'stop',
-        };
-    } catch (error) {
-        console.error('Gemini API error:', error);
-        throw new Error('Failed to generate response with Gemini');
-    }
-}
-
-/**
- * Generate chat completion using OpenAI
- */
-async function generateWithOpenAI(
-    messages: ChatMessage[],
-    temperature: number = 0.7,
-    maxTokens: number = 1024
-): Promise<LLMResponse> {
-    try {
-        const response = await openai.chat.completions.create({
-            model: 'gpt-4o',
-            messages: messages.map(m => ({
-                role: m.role,
-                content: m.content,
-            })),
-            temperature,
-            max_tokens: maxTokens,
+        const response = await fetch(`${ollamaUrl}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: model,
+                messages: allMessages,
+                stream: false,
+                options: {
+                    temperature: temperature,
+                    num_predict: maxTokens
+                }
+            })
         });
 
-        const choice = response.choices[0];
+        if (!response.ok) {
+            throw new Error(`Ollama API error: ${response.statusText}`);
+        }
+
+        const data = await response.json();
 
         return {
-            content: choice.message.content || '',
-            tokensUsed: response.usage?.total_tokens || 0,
-            model: response.model,
-            finishReason: choice.finish_reason || 'stop',
+            content: data.message.content,
+            tokensUsed: data.prompt_eval_count + data.eval_count,
+            model: data.model,
+            finishReason: data.done_reason || 'stop',
         };
-    } catch (error) {
-        console.error('OpenAI API error:', error);
-        throw new Error('Failed to generate response with OpenAI');
+    } catch (error: any) {
+        console.error('Ollama API error:', error);
+        throw new Error(`Failed to generate response with Ollama: ${error.message}`);
     }
 }
 
@@ -146,41 +82,15 @@ export async function generateLLMResponse(
         systemPrompt?: string;
         temperature?: number;
         maxTokens?: number;
-        preferredProvider?: 'gemini' | 'claude' | 'openai';
     }
 ): Promise<LLMResponse> {
     const {
         systemPrompt,
         temperature = 0.7,
-        maxTokens = 1024,
-        preferredProvider = LLM_PROVIDER as 'gemini' | 'claude' | 'openai',
+        maxTokens = 512,
     } = options || {};
 
-    try {
-        if (preferredProvider === 'gemini') {
-            return await generateWithGemini(messages, systemPrompt, temperature, maxTokens);
-        } else if (preferredProvider === 'claude') {
-            return await generateWithClaude(messages, systemPrompt, temperature, maxTokens);
-        } else {
-            return await generateWithOpenAI(messages, temperature, maxTokens);
-        }
-    } catch (error) {
-        // Fallback to alternative provider
-        console.warn(`Primary LLM provider failed, trying fallback...`);
-
-        try {
-            if (preferredProvider === 'gemini') {
-                return await generateWithClaude(messages, systemPrompt, temperature, maxTokens);
-            } else if (preferredProvider === 'claude') {
-                return await generateWithGemini(messages, systemPrompt, temperature, maxTokens);
-            } else {
-                return await generateWithGemini(messages, systemPrompt, temperature, maxTokens);
-            }
-        } catch (fallbackError) {
-            console.error('All LLM providers failed');
-            throw new Error('Failed to generate response with any LLM provider');
-        }
-    }
+    return await generateWithOllama(messages, systemPrompt, temperature, maxTokens);
 }
 
 /**
@@ -287,8 +197,39 @@ Respond with JSON only:
             maxTokens: 150,
         });
 
-        const parsed = JSON.parse(response.content);
-        return parsed;
+        // Small model fix: sometimes they output non-json text or markdown. sanitize.
+        let content = response.content;
+
+        // Remove markdown code blocks if present
+        content = content.replace(/```json/g, '').replace(/```/g, '');
+
+        // Find the first '{' and last '}' to isolate JSON
+        const firstOpen = content.indexOf('{');
+        const lastClose = content.lastIndexOf('}');
+
+        if (firstOpen !== -1 && lastClose !== -1 && lastClose > firstOpen) {
+            content = content.substring(firstOpen, lastClose + 1);
+        } else {
+            // If no JSON object found, maybe it returned just the classification word?
+            if (content.includes('GENERAL')) return { intent: 'GENERAL', confidence: 0.8, reasoning: 'Fallback extraction' };
+            if (content.includes('PERSONAL')) return { intent: 'PERSONAL', confidence: 0.8, reasoning: 'Fallback extraction' };
+        }
+
+        try {
+            const parsed = JSON.parse(content);
+
+            // Validate schema
+            if (!parsed.intent || !['GENERAL', 'PERSONAL', 'MIXED'].includes(parsed.intent)) {
+                console.warn('Invalid intent from LLM:', parsed);
+                throw new Error('Invalid intent schema');
+            }
+
+            return parsed;
+        } catch (e) {
+            console.warn('JSON Parse/Schema error:', e);
+            console.warn('Raw content:', content);
+            throw e; // Caught by outer block
+        }
     } catch (error) {
         console.error('Intent classification error:', error);
         // Default to GENERAL if classification fails

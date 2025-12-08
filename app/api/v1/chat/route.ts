@@ -164,7 +164,7 @@ export async function POST(req: NextRequest) {
                 // Perform vector search
                 const searchResults = await searchDocuments({
                     query: message,
-                    topK: 5,
+                    topK: 3,
                     filter: user.role === 'GUEST' ? { isPublic: true } : undefined,
                 });
 

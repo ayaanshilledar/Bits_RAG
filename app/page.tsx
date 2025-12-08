@@ -255,9 +255,9 @@ export default function HomePage() {
                 <h1 className="text-xl font-bold text-gray-900">BITS-GPT</h1>
                 {user?.role && (
                   <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${user.role === 'STUDENT' ? 'bg-blue-100 text-blue-700' :
-                      user.role === 'FACULTY' ? 'bg-purple-100 text-purple-700' :
-                        user.role === 'ADMIN' ? 'bg-green-100 text-green-700' :
-                          'bg-gray-100 text-gray-700'
+                    user.role === 'FACULTY' ? 'bg-purple-100 text-purple-700' :
+                      user.role === 'ADMIN' ? 'bg-green-100 text-green-700' :
+                        'bg-gray-100 text-gray-700'
                     }`}>
                     {user.role}
                   </span>
@@ -374,16 +374,19 @@ export default function HomePage() {
 
                   {/* Sources */}
                   {message.sources && message.sources.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {message.sources.map((source: any, idx: number) => (
-                        <div
-                          key={idx}
-                          className="inline-flex items-center space-x-1 px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-700"
-                        >
-                          <FileText className="w-3 h-3" />
-                          <span>{source.title}</span>
-                        </div>
-                      ))}
+                    <div className="mt-2">
+                      <p className="text-xs font-semibold text-gray-600 mb-1">Context:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {message.sources.map((source: any, idx: number) => (
+                          <div
+                            key={idx}
+                            className="inline-flex items-center space-x-1 px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-700"
+                          >
+                            <FileText className="w-3 h-3" />
+                            <span>{source.title}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -421,7 +424,7 @@ export default function HomePage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask me anything about your studies, fees, or university..."
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              className="flex-1 px-4 py-3 text-black border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               disabled={isLoading}
             />
             <button
