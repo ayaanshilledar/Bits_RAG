@@ -15,8 +15,8 @@ export default function RecommendedQueries({ queries, onSelectQuery, role = 'doc
   return (
     <div className="mb-4">
       <div className="flex items-center gap-2 mb-3">
-        <Sparkles size={16} className="text-neon-cyan" />
-        <span className="text-sm text-gray-400">Suggested queries</span>
+        <Sparkles size={16} className="text-secondary" />
+        <span className="text-xs font-bold text-muted uppercase tracking-wider">Suggested queries</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {queries.map((query, index) => (
@@ -26,10 +26,10 @@ export default function RecommendedQueries({ queries, onSelectQuery, role = 'doc
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: index * 0.05 }}
             onClick={() => onSelectQuery(query)}
-            className="px-3 py-1.5 text-xs bg-dark-card border border-dark-border 
-                     rounded-full hover:border-neon-cyan hover:bg-neon-cyan/10 
-                     transition-all text-gray-300 hover:text-neon-cyan
-                     cursor-pointer"
+            className="px-4 py-2 text-sm bg-surface border border-border 
+                     hover:border-secondary hover:bg-white 
+                     transition-all text-primary hover:text-primary
+                     cursor-pointer font-medium text-left"
           >
             {query}
           </motion.button>

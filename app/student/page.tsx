@@ -38,11 +38,11 @@ export default function PatientPage() {
       // URL encode the parameters to handle special characters
       const encodedPatientId = encodeURIComponent(patientId.trim());
       const encodedPhone = encodeURIComponent(phone.trim());
-      
+
       const response = await axios.get(
         `/api/patients?patientId=${encodedPatientId}&phone=${encodedPhone}`
       );
-      
+
       if (response.data.success && response.data.patient) {
         setPatient(response.data.patient);
         setIsLoggedIn(true);
@@ -80,48 +80,48 @@ export default function PatientPage() {
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-dark-bg flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-dark-card border border-dark-border rounded-lg p-8 w-full max-w-md"
+          className="bg-white border border-border p-8 w-full max-w-md shadow-sm"
         >
-          <div className="text-center mb-6">
-            <div className="w-16 h-16 rounded-full bg-neon-pink/20 flex items-center justify-center border border-neon-pink/30 mx-auto mb-4">
-              <User className="text-neon-pink" size={32} />
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-primary flex items-center justify-center mx-auto mb-6">
+              <User className="text-white" size={32} />
             </div>
-            <h1 className="text-2xl font-bold gradient-text mb-2">Patient Portal</h1>
-            <p className="text-gray-400">Login to access your medical records</p>
+            <h1 className="text-2xl font-bold text-primary mb-2 uppercase tracking-wide">Patient Portal</h1>
+            <p className="text-muted text-sm font-medium">Login to access your medical records</p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div>
-              <label className="block text-sm text-gray-400 mb-2">Patient ID</label>
+              <label className="block text-xs font-bold text-primary mb-2 uppercase tracking-wide">Patient ID</label>
               <input
                 type="text"
                 value={patientId}
                 onChange={(e) => setPatientId(e.target.value)}
                 placeholder="Enter your Patient ID"
-                className="w-full px-4 py-3 bg-dark-surface border border-dark-border rounded-lg 
-                         text-white placeholder-gray-500 focus:outline-none focus:border-neon-pink"
+                className="w-full px-4 py-3 bg-white border border-border 
+                         text-primary placeholder-muted focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-all"
               />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-2">Phone Number</label>
+              <label className="block text-xs font-bold text-primary mb-2 uppercase tracking-wide">Phone Number</label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Enter your phone number"
-                className="w-full px-4 py-3 bg-dark-surface border border-dark-border rounded-lg 
-                         text-white placeholder-gray-500 focus:outline-none focus:border-neon-pink"
+                className="w-full px-4 py-3 bg-white border border-border 
+                         text-primary placeholder-muted focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-all"
               />
             </div>
             <button
               onClick={handleLogin}
               disabled={loading}
-              className="w-full px-6 py-3 bg-neon-pink/20 text-neon-pink border border-neon-pink/30 
-                       rounded-lg hover:bg-neon-pink/30 transition-all disabled:opacity-50 
+              className="w-full px-6 py-4 bg-secondary text-primary font-bold uppercase tracking-wider 
+                       hover:bg-secondary/90 transition-all disabled:opacity-50 
                        flex items-center justify-center gap-2"
             >
               <LogIn size={20} />
@@ -134,19 +134,19 @@ export default function PatientPage() {
   }
 
   return (
-    <div className="min-h-screen bg-dark-bg">
+    <div className="min-h-screen bg-background text-primary">
       {/* Top Navigation */}
-      <div className="bg-dark-surface border-b border-dark-border px-6 py-4 flex items-center justify-between">
+      <div className="bg-white border-b border-border px-6 py-4 flex items-center justify-between sticky top-0 z-20">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-neon-pink/20 flex items-center justify-center border border-neon-pink/30">
-            <FileText className="text-neon-pink" size={20} />
+          <div className="w-10 h-10 bg-primary flex items-center justify-center">
+            <FileText className="text-white" size={20} />
           </div>
-          <h1 className="text-2xl font-bold gradient-text">Scribe-Local</h1>
+          <h1 className="text-2xl font-bold text-primary tracking-tight">Scribe-Local</h1>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <p className="text-sm text-white font-semibold">{patient?.name}</p>
-            <p className="text-xs text-gray-400">ID: {patient?.patientId}</p>
+        <div className="flex items-center gap-6">
+          <div className="text-right hidden sm:block">
+            <p className="text-sm font-bold text-primary uppercase tracking-wide">{patient?.name}</p>
+            <p className="text-xs text-muted font-bold">ID: {patient?.patientId}</p>
           </div>
           <button
             onClick={() => {
@@ -155,67 +155,66 @@ export default function PatientPage() {
               setPatientId('');
               setPhone('');
             }}
-            className="p-2 rounded-lg bg-dark-card border border-dark-border hover:border-neon-pink transition-all"
+            className="p-2 rounded-none hover:bg-surface border border-transparent hover:border-border transition-all"
           >
-            <LogOut className="text-gray-400" size={20} />
+            <LogOut className="text-muted" size={20} />
           </button>
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-6">
+      <div className="container mx-auto px-6 py-8">
         {/* Patient Overview */}
-        <div className="mb-6 bg-dark-card border border-dark-border rounded-lg p-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-neon-pink/20 flex items-center justify-center border border-neon-pink/30">
-              <User className="text-neon-pink" size={32} />
+        <div className="mb-8 bg-white border border-border p-6 shadow-sm">
+          <div className="flex items-center gap-6">
+            <div className="w-16 h-16 bg-surface flex items-center justify-center border border-border">
+              <User className="text-muted" size={32} />
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-white">{patient?.name}</h2>
-              <p className="text-sm text-gray-400">
-                {patient?.gender || 'N/A'}, {patient?.age || 'N/A'} years
-              </p>
+              <h2 className="text-2xl font-bold text-primary tracking-tight">{patient?.name}</h2>
+              <div className="flex items-center gap-3 text-sm text-muted mt-1 uppercase tracking-wide font-medium">
+                <span>{patient?.gender || 'N/A'}</span>
+                <span className="w-1 h-1 bg-muted rounded-full"></span>
+                <span>{patient?.age || 'N/A'} years</span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-1 mb-8 border-b border-border">
           <button
             onClick={() => setActiveTab('chat')}
-            className={`px-4 py-2 rounded-lg transition-all ${
-              activeTab === 'chat'
-                ? 'bg-neon-pink/20 text-neon-pink border border-neon-pink'
-                : 'bg-dark-card text-gray-400 border border-dark-border'
-            }`}
+            className={`px-6 py-3 font-bold text-sm uppercase tracking-wide transition-all border-b-2 ${activeTab === 'chat'
+                ? 'border-secondary text-primary'
+                : 'border-transparent text-muted hover:text-primary'
+              }`}
           >
             Ask Questions
           </button>
           <button
             onClick={() => setActiveTab('reports')}
-            className={`px-4 py-2 rounded-lg transition-all ${
-              activeTab === 'reports'
-                ? 'bg-neon-pink/20 text-neon-pink border border-neon-pink'
-                : 'bg-dark-card text-gray-400 border border-dark-border'
-            }`}
+            className={`px-6 py-3 font-bold text-sm uppercase tracking-wide transition-all border-b-2 ${activeTab === 'reports'
+                ? 'border-secondary text-primary'
+                : 'border-transparent text-muted hover:text-primary'
+              }`}
           >
-            <FileText size={18} className="inline mr-2" />
+            <FileText size={16} className="inline mr-2" />
             Reports
           </button>
           <button
             onClick={() => setActiveTab('charts')}
-            className={`px-4 py-2 rounded-lg transition-all ${
-              activeTab === 'charts'
-                ? 'bg-neon-pink/20 text-neon-pink border border-neon-pink'
-                : 'bg-dark-card text-gray-400 border border-dark-border'
-            }`}
+            className={`px-6 py-3 font-bold text-sm uppercase tracking-wide transition-all border-b-2 ${activeTab === 'charts'
+                ? 'border-secondary text-primary'
+                : 'border-transparent text-muted hover:text-primary'
+              }`}
           >
-            <BarChart3 size={18} className="inline mr-2" />
+            <BarChart3 size={16} className="inline mr-2" />
             Charts
           </button>
         </div>
 
         {/* Tab Content */}
-        <div className="h-[calc(100vh-300px)]">
+        <div className="h-[calc(100vh-320px)] bg-white border border-border shadow-sm overflow-hidden">
           {activeTab === 'chat' && (
             <ChatInterface
               onSendMessage={handleQuery}
@@ -229,33 +228,33 @@ export default function PatientPage() {
           )}
 
           {activeTab === 'reports' && (
-            <div className="h-full bg-dark-surface border border-dark-border rounded-lg p-6 overflow-y-auto">
-              <h3 className="text-lg font-semibold text-neon-pink mb-4">Your Medical Reports</h3>
+            <div className="h-full bg-white p-8 overflow-y-auto">
+              <h3 className="text-lg font-bold text-primary mb-6 uppercase tracking-wide">Medical Records</h3>
               {patient?.reports && patient.reports.length > 0 ? (
                 <div className="space-y-4">
                   {patient.reports.map((report: any) => (
                     <div
                       key={report.id}
-                      className="bg-dark-card border border-dark-border rounded-lg p-4"
+                      className="bg-surface border border-border p-5 hover:border-secondary transition-colors"
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="text-white font-semibold">
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="text-primary font-bold">
                           Report - {new Date(report.createdAt).toLocaleDateString()}
                         </h4>
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-muted font-bold uppercase">
                           {new Date(report.createdAt).toLocaleTimeString()}
                         </span>
                       </div>
                       {report.diagnosis && (
-                        <p className="text-gray-300 mb-2">
-                          <span className="text-neon-pink font-semibold">Diagnosis:</span>{' '}
+                        <p className="text-muted mb-3 font-medium">
+                          <span className="text-primary/70 uppercase text-xs font-bold mr-2">Diagnosis:</span>
                           {report.diagnosis}
                         </p>
                       )}
                       {report.structuredJson && typeof report.structuredJson === 'object' && (
-                        <div className="text-sm text-gray-400">
+                        <div className="text-sm text-muted leading-relaxed">
                           {report.structuredJson.summary && (
-                            <p className="mt-2">{report.structuredJson.summary}</p>
+                            <p className="mt-2 text-justify">{report.structuredJson.summary}</p>
                           )}
                         </div>
                       )}
@@ -263,14 +262,16 @@ export default function PatientPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-400 text-center py-8">No reports available</p>
+                <div className="text-center py-16">
+                  <p className="text-muted font-medium">No medical reports available yet.</p>
+                </div>
               )}
             </div>
           )}
 
-                {activeTab === 'charts' && patient && (
-                  <PatientCharts patientId={patient.patientId} />
-                )}
+          {activeTab === 'charts' && patient && (
+            <PatientCharts patientId={patient.patientId} />
+          )}
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, Mic, MicOff } from 'lucide-react';
+import { Send, Mic, MicOff, Bot, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -23,9 +23,9 @@ interface ChatInterfaceProps {
   useStreaming?: boolean;
 }
 
-export default function ChatInterface({ 
-  onSendMessage, 
-  placeholder = "Type your message...", 
+export default function ChatInterface({
+  onSendMessage,
+  placeholder = "Type your message...",
   title,
   recommendedQueries = [],
   role = 'doctor',
@@ -65,7 +65,7 @@ export default function ChatInterface({
     // Add user message first
     setMessages((prev) => {
       const newMessages = [...prev, userMessage];
-      
+
       // Create placeholder for streaming response
       const assistantMessage: Message = {
         role: 'assistant',
@@ -183,7 +183,7 @@ export default function ChatInterface({
         if (line.startsWith('data: ')) {
           try {
             const data = JSON.parse(line.slice(6));
-            
+
             if (data.type === 'chunk' && data.content) {
               setMessages((prev) => {
                 const updated = [...prev];
@@ -221,14 +221,14 @@ export default function ChatInterface({
   };
 
   return (
-    <div className="flex flex-col h-full bg-dark-surface rounded-lg border border-dark-border overflow-hidden">
+    <div className="flex flex-col h-full bg-white border border-border overflow-hidden shadow-sm">
       {title && (
-        <div className="px-4 py-3 border-b border-dark-border bg-dark-card">
-          <h3 className="text-lg font-semibold text-neon-cyan">{title}</h3>
+        <div className="px-6 py-4 border-b border-border bg-white flex items-center justify-between">
+          <h3 className="text-lg font-bold text-primary uppercase tracking-wide">{title}</h3>
         </div>
       )}
-      
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+
+      <div className="flex-1 overflow-y-auto p-6 space-y-6">
         <AnimatePresence>
           {messages.map((message, index) => (
             <motion.div
@@ -238,138 +238,144 @@ export default function ChatInterface({
               exit={{ opacity: 0, y: -10 }}
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
-              <div
-                className={`max-w-[80%] rounded-lg p-3 ${
-                  message.role === 'user'
-                    ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/30'
-                    : 'bg-dark-card text-gray-200 border border-dark-border'
-                }`}
-              >
-                {message.role === 'assistant' ? (
-                  <div className="prose prose-invert prose-sm max-w-none">
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      components={{
-                        p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-                        h1: ({ children }) => <h1 className="text-xl font-bold mb-2 text-white">{children}</h1>,
-                        h2: ({ children }) => <h2 className="text-lg font-bold mb-2 text-white">{children}</h2>,
-                        h3: ({ children }) => <h3 className="text-md font-bold mb-2 text-white">{children}</h3>,
-                        ul: ({ children }) => <ul className="list-disc list-inside mb-2 space-y-1">{children}</ul>,
-                        ol: ({ children }) => <ol className="list-decimal list-inside mb-2 space-y-1">{children}</ol>,
-                        li: ({ children }) => <li className="ml-2">{children}</li>,
-                        code: ({ node, inline, children, ...props }: any) => 
-                          inline ? (
-                            <code className="bg-dark-surface px-1.5 py-0.5 rounded text-neon-cyan text-sm font-mono" {...props}>
+              <div className={`flex max-w-[85%] ${message.role === 'user' ? 'flex-row-reverse' : 'flex-row'} gap-4`}>
+                <div className={`w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-none ${message.role === 'user'
+                    ? 'bg-secondary'
+                    : 'bg-primary'
+                  }`}>
+                  {message.role === 'user' ? (
+                    <User size={16} className="text-primary" />
+                  ) : (
+                    <Bot size={16} className="text-white" />
+                  )}
+                </div>
+                <div
+                  className={`p-4 shadow-sm ${message.role === 'user'
+                      ? 'bg-secondary text-primary font-medium'
+                      : 'bg-surface border border-border text-primary'
+                    }`}
+                >
+                  {message.role === 'assistant' ? (
+                    <div className="prose prose-sm max-w-none text-primary">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        components={{
+                          p: ({ children }) => <p className="mb-3 last:mb-0 leading-relaxed font-sans">{children}</p>,
+                          h1: ({ children }) => <h1 className="text-xl font-bold mb-3 text-primary uppercase tracking-wide">{children}</h1>,
+                          h2: ({ children }) => <h2 className="text-lg font-bold mb-3 text-primary uppercase tracking-wide">{children}</h2>,
+                          h3: ({ children }) => <h3 className="text-md font-bold mb-2 text-primary uppercase tracking-wide">{children}</h3>,
+                          ul: ({ children }) => <ul className="list-disc list-inside mb-3 space-y-1">{children}</ul>,
+                          ol: ({ children }) => <ol className="list-decimal list-inside mb-3 space-y-1">{children}</ol>,
+                          li: ({ children }) => <li className="ml-2">{children}</li>,
+                          code: ({ node, inline, children, ...props }: any) =>
+                            inline ? (
+                              <code className="bg-white px-1.5 py-0.5 border border-border text-primary text-sm font-mono font-bold" {...props}>
+                                {children}
+                              </code>
+                            ) : (
+                              <code className="block bg-white p-4 border border-border text-primary text-sm font-mono overflow-x-auto mb-3" {...props}>
+                                {children}
+                              </code>
+                            ),
+                          pre: ({ children }) => <pre className="mb-3">{children}</pre>,
+                          blockquote: ({ children }) => (
+                            <blockquote className="border-l-4 border-secondary pl-4 italic my-3 text-muted">
                               {children}
-                            </code>
-                          ) : (
-                            <code className="block bg-dark-surface p-3 rounded-lg text-neon-cyan text-sm font-mono overflow-x-auto mb-2" {...props}>
-                              {children}
-                            </code>
+                            </blockquote>
                           ),
-                        pre: ({ children }) => <pre className="mb-2">{children}</pre>,
-                        blockquote: ({ children }) => (
-                          <blockquote className="border-l-4 border-neon-cyan pl-4 italic my-2 text-gray-300">
-                            {children}
-                          </blockquote>
-                        ),
-                        strong: ({ children }) => <strong className="font-bold text-white">{children}</strong>,
-                        em: ({ children }) => <em className="italic">{children}</em>,
-                        a: ({ href, children }) => (
-                          <a href={href} className="text-neon-cyan hover:text-neon-pink underline" target="_blank" rel="noopener noreferrer">
-                            {children}
-                          </a>
-                        ),
-                        table: ({ children }) => (
-                          <div className="overflow-x-auto my-2">
-                            <table className="min-w-full border border-dark-border">
+                          strong: ({ children }) => <strong className="font-bold text-primary">{children}</strong>,
+                          em: ({ children }) => <em className="italic">{children}</em>,
+                          a: ({ href, children }) => (
+                            <a href={href} className="text-primary border-b-2 border-secondary hover:bg-secondary/10 transition-colors font-bold no-underline" target="_blank" rel="noopener noreferrer">
                               {children}
-                            </table>
-                          </div>
-                        ),
-                        thead: ({ children }) => <thead className="bg-dark-surface">{children}</thead>,
-                        tbody: ({ children }) => <tbody>{children}</tbody>,
-                        tr: ({ children }) => <tr className="border-b border-dark-border">{children}</tr>,
-                        th: ({ children }) => <th className="px-4 py-2 text-left font-semibold text-neon-cyan">{children}</th>,
-                        td: ({ children }) => <td className="px-4 py-2">{children}</td>,
-                        hr: () => <hr className="border-dark-border my-4" />,
-                      }}
-                    >
-                      {message.content}
-                    </ReactMarkdown>
-                  </div>
-                ) : (
-                  <p className="whitespace-pre-wrap">{message.content}</p>
-                )}
-                {message.timestamp && (
-                  <p className="text-xs text-gray-500 mt-2">
-                    {message.timestamp.toLocaleTimeString()}
-                  </p>
-                )}
+                            </a>
+                          ),
+                          table: ({ children }) => (
+                            <div className="overflow-x-auto my-3">
+                              <table className="min-w-full border border-border bg-white">
+                                {children}
+                              </table>
+                            </div>
+                          ),
+                          thead: ({ children }) => <thead className="bg-surface border-b border-border">{children}</thead>,
+                          tbody: ({ children }) => <tbody>{children}</tbody>,
+                          tr: ({ children }) => <tr className="border-b border-border last:border-0">{children}</tr>,
+                          th: ({ children }) => <th className="px-4 py-3 text-left font-bold text-primary uppercase text-xs tracking-wider">{children}</th>,
+                          td: ({ children }) => <td className="px-4 py-3 text-sm text-primary">{children}</td>,
+                          hr: () => <hr className="border-border my-4" />,
+                        }}
+                      >
+                        {message.content}
+                      </ReactMarkdown>
+                    </div>
+                  ) : (
+                    <p className="whitespace-pre-wrap">{message.content}</p>
+                  )}
+                  {message.timestamp && (
+                    <p className={`text-[10px] mt-2 uppercase tracking-wider font-bold ${message.role === 'user' ? 'text-primary/70' : 'text-muted'
+                      }`}>
+                      {message.timestamp.toLocaleTimeString()}
+                    </p>
+                  )}
+                </div>
               </div>
             </motion.div>
           ))}
         </AnimatePresence>
-        
+
         {isLoading && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="flex justify-start"
           >
-            <div className="bg-dark-card rounded-lg p-3 border border-dark-border">
-              <div className="flex space-x-2">
-                <div className="w-2 h-2 bg-neon-cyan rounded-full animate-bubble"></div>
-                <div className="w-2 h-2 bg-neon-cyan rounded-full animate-bubble" style={{ animationDelay: '0.2s' }}></div>
-                <div className="w-2 h-2 bg-neon-cyan rounded-full animate-bubble" style={{ animationDelay: '0.4s' }}></div>
+            <div className="flex flex-row gap-4">
+              <div className="w-8 h-8 flex-shrink-0 bg-primary flex items-center justify-center">
+                <Bot size={16} className="text-white" />
+              </div>
+              <div className="bg-surface p-4 border border-border">
+                <div className="flex space-x-2">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                </div>
               </div>
             </div>
           </motion.div>
         )}
-        
+
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-4 border-t border-dark-border bg-dark-card">
+      <div className="p-6 border-t border-border bg-white">
         {showRecommendations && recommendedQueries.length > 0 && messages.length === 0 && (
-          <div className="mb-3">
-            <RecommendedQueries 
-              queries={recommendedQueries} 
+          <div className="mb-4">
+            <RecommendedQueries
+              queries={recommendedQueries}
               onSelectQuery={handleSelectQuery}
               role={role}
             />
           </div>
         )}
-        <div className="flex items-end gap-2">
-          <button
-            onClick={() => setIsRecording(!isRecording)}
-            className={`p-2 rounded-lg transition-all ${
-              isRecording
-                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                : 'bg-dark-surface text-gray-400 border border-dark-border hover:border-neon-cyan'
-            }`}
-          >
-            {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
-          </button>
-          
+        <div className="flex items-end gap-3">
           <textarea
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
             placeholder={placeholder}
-            className="flex-1 bg-dark-surface border border-dark-border rounded-lg px-4 py-2 
-                     text-white placeholder-gray-500 focus:outline-none focus:border-neon-cyan 
-                     focus:ring-1 focus:ring-neon-cyan resize-none min-h-[44px] max-h-32"
+            className="flex-1 bg-surface border border-border px-4 py-3 
+                     text-primary placeholder-muted focus:outline-none focus:border-secondary 
+                     focus:ring-1 focus:ring-secondary resize-none min-h-[50px] max-h-32 transition-all font-sans"
             rows={1}
           />
-          
+
           <button
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
-            className="p-2 bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/30 
-                     rounded-lg hover:bg-neon-cyan/30 transition-all disabled:opacity-50 
-                     disabled:cursor-not-allowed"
+            className="p-3 bg-secondary text-primary font-bold uppercase tracking-wider 
+                     hover:bg-secondary/90 transition-all disabled:opacity-50 
+                     disabled:cursor-not-allowed flex items-center justify-center h-[50px] w-[50px]"
           >
             <Send size={20} />
           </button>

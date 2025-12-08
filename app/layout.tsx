@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import { Arimo } from "next/font/google";
 import "./globals.css";
+
+const arimo = Arimo({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-arimo",
+});
 
 export const metadata: Metadata = {
   title: "Scribe-Local - Clinical Reporting System",
@@ -13,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-dark-bg text-white min-h-screen">
+      <body className={`${arimo.variable} font-sans bg-white text-primary min-h-screen`}>
         {children}
       </body>
     </html>

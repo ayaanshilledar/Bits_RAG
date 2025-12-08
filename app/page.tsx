@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Send, Bot, User, Loader2, LogOut, FileText } from 'lucide-react';
+import { Send, Bot, User, Loader2, LogOut, FileText, CreditCard, BarChart2, Calendar, Book } from 'lucide-react';
 
 interface Message {
   role: 'USER' | 'ASSISTANT';
@@ -150,44 +150,44 @@ export default function HomePage() {
   // Login Screen
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
         <div className="max-w-md w-full">
           {/* Header */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-4">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-none mb-6">
               <Bot className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            <h1 className="text-4xl font-bold text-primary mb-2 tracking-tight">
               BITS-GPT
             </h1>
-            <p className="text-gray-600">
-              Your AI-Powered University Assistant
+            <p className="text-muted font-medium">
+              University Assistant
             </p>
           </div>
 
           {/* Login Card */}
-          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Sign In
+          <div className="bg-surface rounded-none p-8 border border-border">
+            <h2 className="text-2xl font-bold text-primary mb-8 text-center uppercase tracking-wider text-sm">
+              Authentication
             </h2>
 
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-xs font-bold text-primary mb-2 uppercase tracking-wide">
                   University Email
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@dubai.bits-pilani.ac.in"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  placeholder="name@dubai.bits-pilani.ac.in"
+                  className="w-full px-4 py-3 bg-white border border-border text-primary placeholder-muted/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-xs font-bold text-primary mb-2 uppercase tracking-wide">
                   Password
                 </label>
                 <input
@@ -195,13 +195,13 @@ export default function HomePage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  className="w-full px-4 py-3 bg-white border border-border text-primary placeholder-muted/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all"
                   required
                 />
               </div>
 
               {loginError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
                   {loginError}
                 </div>
               )}
@@ -209,12 +209,12 @@ export default function HomePage() {
               <button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                className="w-full bg-secondary text-primary hover:bg-secondary/90 py-4 font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
               >
                 {isLoggingIn ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Signing in...</span>
+                    <span>Authenticating...</span>
                   </>
                 ) : (
                   <span>Sign In</span>
@@ -223,16 +223,18 @@ export default function HomePage() {
             </form>
 
             {/* Test Credentials */}
-            <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
-              <p className="text-sm font-medium text-blue-900 mb-2">
-                Test Credentials:
+            <div className="mt-8 pt-6 border-t border-border">
+              <p className="text-xs font-bold text-primary mb-3 uppercase tracking-wide">
+                Test Account
               </p>
-              <p className="text-sm text-blue-700 font-mono">
-                Email: test@dubai.bits-pilani.ac.in
-              </p>
-              <p className="text-sm text-blue-700 font-mono">
-                Password: password123
-              </p>
+              <div className="bg-white p-4 border border-border">
+                <p className="text-sm text-primary font-mono mb-1">
+                  User: test@dubai.bits-pilani.ac.in
+                </p>
+                <p className="text-sm text-primary font-mono">
+                  Pass: password123
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -242,102 +244,114 @@ export default function HomePage() {
 
   // Chat Screen
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <header className="bg-white border-b border-border px-6 py-5 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+          <div className="flex items-center space-x-4">
+            <div className="w-10 h-10 bg-primary flex items-center justify-center">
               <Bot className="w-6 h-6 text-white" />
             </div>
             <div>
-              <div className="flex items-center space-x-2">
-                <h1 className="text-xl font-bold text-gray-900">BITS-GPT</h1>
+              <div className="flex items-center space-x-3">
+                <h1 className="text-xl font-bold text-primary tracking-tight">BITS-GPT</h1>
                 {user?.role && (
-                  <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${user.role === 'STUDENT' ? 'bg-blue-100 text-blue-700' :
-                    user.role === 'FACULTY' ? 'bg-purple-100 text-purple-700' :
-                      user.role === 'ADMIN' ? 'bg-green-100 text-green-700' :
-                        'bg-gray-100 text-gray-700'
+                  <span className={`px-2 py-0.5 text-xs font-bold uppercase tracking-wider border ${user.role === 'STUDENT' ? 'bg-blue-50 text-primary border-primary' :
+                    user.role === 'FACULTY' ? 'bg-purple-50 text-purple-900 border-purple-900' :
+                      user.role === 'ADMIN' ? 'bg-green-50 text-green-900 border-green-900' :
+                        'bg-gray-50 text-gray-900 border-gray-900'
                     }`}>
                     {user.role}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-600">Welcome, {user?.name}</p>
+              <p className="text-xs font-medium text-muted uppercase tracking-wide mt-0.5">Welcome, {user?.name}</p>
             </div>
           </div>
 
           <button
             onClick={handleLogout}
-            className="flex items-center space-x-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            className="flex items-center space-x-2 px-5 py-2.5 border border-border text-primary hover:bg-surface transition-colors font-medium text-sm"
           >
             <LogOut className="w-4 h-4" />
-            <span className="text-sm font-medium">Logout</span>
+            <span>Logout</span>
           </button>
         </div>
       </header>
 
       {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto px-6 py-8">
-        <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex-1 overflow-y-auto px-6 py-10">
+        <div className="max-w-4xl mx-auto space-y-8">
           {messages.length === 0 && (
-            <div className="text-center py-12">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full mb-4">
-                <Bot className="w-10 h-10 text-blue-600" />
+            <div className="text-center py-16">
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-surface rounded-none mb-6">
+                <Bot className="w-10 h-10 text-primary" />
               </div>
-              <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                How can I help you today?
+              <h2 className="text-3xl font-bold text-primary mb-3 tracking-tight">
+                How can I assist you?
               </h2>
-              <p className="text-gray-600 mb-8">
-                Ask me about your grades, fees, schedule, or university policies
+              <p className="text-muted mb-12 max-w-lg mx-auto">
+                Ask about academic records, fees, schedules, or university policies.
               </p>
 
               {/* Example queries */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
                 <button
                   onClick={() => setInput("What are my outstanding dues?")}
-                  className="p-4 bg-white border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-md transition-all text-left"
+                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
                 >
-                  <p className="text-sm font-medium text-gray-900">
-                    💰 Check my fees
-                  </p>
-                  <p className="text-xs text-gray-600 mt-1">
+                  <div className="flex items-center space-x-3 mb-2">
+                    <CreditCard className="w-5 h-5 text-secondary" />
+                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
+                      Financials
+                    </p>
+                  </div>
+                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
                     What are my outstanding dues?
                   </p>
                 </button>
 
                 <button
                   onClick={() => setInput("Show me my CGPA and attendance")}
-                  className="p-4 bg-white border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-md transition-all text-left"
+                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
                 >
-                  <p className="text-sm font-medium text-gray-900">
-                    📊 View academics
-                  </p>
-                  <p className="text-xs text-gray-600 mt-1">
+                  <div className="flex items-center space-x-3 mb-2">
+                    <BarChart2 className="w-5 h-5 text-secondary" />
+                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
+                      Academics
+                    </p>
+                  </div>
+                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
                     Show me my CGPA and attendance
                   </p>
                 </button>
 
                 <button
                   onClick={() => setInput("What's my schedule for Monday?")}
-                  className="p-4 bg-white border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-md transition-all text-left"
+                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
                 >
-                  <p className="text-sm font-medium text-gray-900">
-                    📅 My timetable
-                  </p>
-                  <p className="text-xs text-gray-600 mt-1">
+                  <div className="flex items-center space-x-3 mb-2">
+                    <Calendar className="w-5 h-5 text-secondary" />
+                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
+                      Timetable
+                    </p>
+                  </div>
+                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
                     What's my schedule for Monday?
                   </p>
                 </button>
 
                 <button
                   onClick={() => setInput("What are the library rules?")}
-                  className="p-4 bg-white border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-md transition-all text-left"
+                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
                 >
-                  <p className="text-sm font-medium text-gray-900">
-                    📚 University info
-                  </p>
-                  <p className="text-xs text-gray-600 mt-1">
+                  <div className="flex items-center space-x-3 mb-2">
+                    <Book className="w-5 h-5 text-secondary" />
+                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
+                      Information
+                    </p>
+                  </div>
+                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
                     What are the library rules?
                   </p>
                 </button>
@@ -350,39 +364,39 @@ export default function HomePage() {
               key={index}
               className={`flex ${message.role === 'USER' ? 'justify-end' : 'justify-start'}`}
             >
-              <div className={`flex space-x-3 max-w-3xl ${message.role === 'USER' ? 'flex-row-reverse space-x-reverse' : ''}`}>
+              <div className={`flex space-x-4 max-w-3xl ${message.role === 'USER' ? 'flex-row-reverse space-x-reverse' : ''}`}>
                 {/* Avatar */}
-                <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${message.role === 'USER'
-                  ? 'bg-blue-600'
-                  : 'bg-gradient-to-br from-purple-600 to-blue-600'
+                <div className={`flex-shrink-0 w-10 h-10 flex items-center justify-center ${message.role === 'USER'
+                  ? 'bg-secondary text-primary'
+                  : 'bg-primary text-white'
                   }`}>
                   {message.role === 'USER' ? (
-                    <User className="w-4 h-4 text-white" />
+                    <User className="w-5 h-5" />
                   ) : (
-                    <Bot className="w-4 h-4 text-white" />
+                    <Bot className="w-5 h-5" />
                   )}
                 </div>
 
                 {/* Message Content */}
                 <div className={`flex-1 ${message.role === 'USER' ? 'text-right' : ''}`}>
-                  <div className={`inline-block px-5 py-3 rounded-2xl ${message.role === 'USER'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white border border-gray-200 text-gray-900'
+                  <div className={`inline-block px-6 py-4 ${message.role === 'USER'
+                    ? 'bg-surface border-l-4 border-secondary text-primary'
+                    : 'bg-white border border-border text-primary'
                     }`}>
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    <p className="text-base leading-relaxed whitespace-pre-wrap">{message.content}</p>
                   </div>
 
                   {/* Sources */}
                   {message.sources && message.sources.length > 0 && (
-                    <div className="mt-2">
-                      <p className="text-xs font-semibold text-gray-600 mb-1">Context:</p>
+                    <div className="mt-3">
+                      <p className="text-xs font-bold text-muted mb-2 uppercase tracking-wide">References</p>
                       <div className="flex flex-wrap gap-2">
                         {message.sources.map((source: any, idx: number) => (
                           <div
                             key={idx}
-                            className="inline-flex items-center space-x-1 px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-700"
+                            className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-surface border border-border text-xs font-medium text-primary hover:border-secondary transition-colors"
                           >
-                            <FileText className="w-3 h-3" />
+                            <FileText className="w-3 h-3 text-muted" />
                             <span>{source.title}</span>
                           </div>
                         ))}
@@ -396,15 +410,15 @@ export default function HomePage() {
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="flex space-x-3 max-w-3xl">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-white" />
+              <div className="flex space-x-4 max-w-3xl">
+                <div className="w-10 h-10 bg-primary flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-white" />
                 </div>
-                <div className="bg-white border border-gray-200 rounded-2xl px-5 py-3">
-                  <div className="flex space-x-2">
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                <div className="bg-white border border-border px-6 py-4">
+                  <div className="flex space-x-1.5">
+                    <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                    <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                    <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                   </div>
                 </div>
               </div>
@@ -416,29 +430,35 @@ export default function HomePage() {
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-gray-200 bg-white px-6 py-4">
+      <div className="border-t border-border bg-white px-6 py-6 sticky bottom-0">
         <div className="max-w-4xl mx-auto">
-          <form onSubmit={handleSendMessage} className="flex space-x-3">
+          <form onSubmit={handleSendMessage} className="flex space-x-4">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask me anything about your studies, fees, or university..."
-              className="flex-1 px-4 py-3 text-black border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              placeholder="Type your query here..."
+              className="flex-1 px-6 py-4 bg-surface border border-border text-primary placeholder-muted focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all font-medium"
               disabled={isLoading}
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-medium hover:from-blue-700 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+              className="px-8 py-4 bg-secondary text-primary font-bold uppercase tracking-wider hover:bg-secondary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               <Send className="w-5 h-5" />
             </button>
           </form>
 
-          <p className="text-xs text-gray-500 text-center mt-2">
-            {user?.role === 'STUDENT' && 'Student Account'} • Ask up to 50 questions per hour
-          </p>
+          <div className="flex items-center justify-center space-x-4 mt-3">
+            <p className="text-xs font-medium text-muted uppercase tracking-wide">
+              {user?.role === 'STUDENT' ? 'Student Access' : 'Secure System'}
+            </p>
+            <span className="text-border">|</span>
+            <p className="text-xs font-medium text-muted uppercase tracking-wide">
+              Rate Limit: {user?.role === 'STUDENT' ? '50/hr' : 'Unlimited'}
+            </p>
+          </div>
         </div>
       </div>
     </div>

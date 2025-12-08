@@ -76,33 +76,36 @@ export default function PatientCharts({ patientId, role = 'patient' }: PatientCh
 
   const getChartColor = (type: string): string => {
     const colors: Record<string, string> = {
-      glucose: '#00FF00',
-      blood_pressure: '#FF00FF',
-      heart_rate: '#00BFFF',
-      weight: '#8A2BE2',
-      cholesterol: '#FFA500',
+      glucose: '#10B981', // Emerald Green (Success)
+      blood_pressure: '#EF4444', // Red (Alert)
+      heart_rate: '#3B82F6', // Blue (Primary)
+      weight: '#8B5CF6', // Purple
+      cholesterol: '#F59E0B', // Amber (Warning)
     };
-    return colors[type] || '#00FFFF';
+    return colors[type] || '#1A365D';
   };
 
   if (loading) {
     return (
       <div className="h-full flex items-center justify-center">
-        <div className="text-gray-400">Loading charts...</div>
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+          <div className="text-muted font-bold text-sm uppercase tracking-wide">Loading charts...</div>
+        </div>
       </div>
     );
   }
 
   if (charts.length === 0) {
     return (
-      <div className="h-full flex items-center justify-center">
-        <p className="text-gray-400">No chart data available</p>
+      <div className="h-full flex items-center justify-center p-8 text-center">
+        <p className="text-muted font-medium">No health data available for visualization.</p>
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto space-y-6">
+    <div className="h-full overflow-y-auto space-y-6 p-1">
       {charts.map((chart) => (
         <ChartCard
           key={chart.type}
