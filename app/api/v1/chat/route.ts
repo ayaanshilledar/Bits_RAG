@@ -159,6 +159,7 @@ export async function POST(req: NextRequest) {
 
         // 8. Route query based on intent
         if (intent === 'GENERAL' || intent === 'MIXED') {
+            console.log('[CHAT] Processing GENERAL/MIXED intent, starting RAG search...');
             try {
                 // Perform vector search
                 const searchResults = await searchDocuments({
@@ -167,29 +168,38 @@ export async function POST(req: NextRequest) {
                     filter: user.role === 'GUEST' ? { isPublic: true } : undefined,
                 });
 
+                console.log(`[CHAT] Search found ${searchResults.results.length} results`);
+
                 if (searchResults.results.length > 0) {
                     const context = searchResults.results
                         .map((result, idx) => `[${idx + 1}] ${result.content}\nSource: ${result.metadata.title}`)
                         .join('\n\n');
-
-                    const llmResponse = await generateRAGResponse({
-                        query: message,
-                        context,
-                        conversationHistory: session.messages.map(m => ({
-                            role: m.role.toLowerCase() as 'user' | 'assistant',
-                            content: m.content,
-                        })),
-                        userRole: user.role,
-                    });
-
-                    reply = llmResponse.content;
-                    tokensUsed += llmResponse.tokensUsed;
 
                     sources = searchResults.results.map(r => ({
                         type: 'document',
                         title: r.metadata.title,
                         category: r.metadata.category,
                     }));
+
+                    // Try to generate LLM response, but fallback to raw context if LLM fails
+                    try {
+                        const llmResponse = await generateRAGResponse({
+                            query: message,
+                            context,
+                            conversationHistory: session.messages.map(m => ({
+                                role: m.role.toLowerCase() as 'user' | 'assistant',
+                                content: m.content,
+                            })),
+                            userRole: user.role,
+                        });
+
+                        reply = llmResponse.content;
+                        tokensUsed += llmResponse.tokensUsed;
+                    } catch (llmError) {
+                        console.error('[CHAT] LLM generation failed, returning raw context:', llmError);
+                        // Fallback: Return the search results directly
+                        reply = `Based on our documentation:\n\n${context}`;
+                    }
 
                     if (sources.length > 0) {
                         reply += formatSources(sources);
@@ -211,6 +221,9 @@ export async function POST(req: NextRequest) {
                 }
             } catch (error) {
                 console.error('RAG Search Error:', error);
+                console.error('Error name:', (error as any)?.name);
+                console.error('Error message:', (error as any)?.message);
+                console.error('Error stack:', (error as any)?.stack);
                 reply = "I encountered an issue searching the knowledge base. For general university information, please check the official website.";
             }
         }

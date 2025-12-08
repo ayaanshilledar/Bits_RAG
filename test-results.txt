@@ -1,0 +1,26 @@
+≡ƒÄô BITS-GPT MVP Test
+
+ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+
+1∩╕ÅΓâú  Testing Student Login...
+Γ£à Logged in as: Ahmed Al Mansouri (STUDENT)
+   University ID: 2023A7PS001U
+
+2∩╕ÅΓâú  Testing General Query (Library hours)...
+Γ£à Response received!
+   Intent: GENERAL
+   Tokens: 0
+   Sources: 0 documents
+   Reply preview: I encountered an issue searching the knowledge base. For general university information, please check the official website....
+
+3∩╕ÅΓâú  Testing Personal Query (Outstanding dues)...
+Γ£à Response received!
+   Intent: GENERAL
+   Tokens: 0
+   Reply preview: I encountered an issue searching the knowledge base. For general university information, please check the official website....
+
+ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+Γ£¿ MVP Test PASSED!
+
+≡ƒÜÇ Open http://localhost:3000 to use the UI!
+   Login with: student1@dubai.bits-pilani.ac.in / password123

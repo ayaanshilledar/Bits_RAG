@@ -2,8 +2,8 @@
 // Handles document embeddings and semantic search
 // Server-side only to avoid browser import issues
 
-const COLLECTION_NAME = 'bits_gpt_documents_gemini'; // Changed name to force new collection
-const EMBEDDING_MODEL = 'embedding-001';
+const COLLECTION_NAME = 'bits_gpt_documents_ollama';
+const EMBEDDING_MODEL = 'nomic-embed-text';
 
 // Initialize ChromaDB client (server-side only)
 const getChromaClient = () => {
@@ -16,15 +16,7 @@ const getChromaClient = () => {
     return new ChromaClient({ path: chromaUrl });
 };
 
-// Initialize Google Generative AI for embeddings
-const getGeminiClient = () => {
-    if (typeof window !== 'undefined') {
-        throw new Error('Google Generative AI can only be used on the server');
-    }
 
-    const { GoogleGenerativeAI } = require('@google/generative-ai');
-    return new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
-};
 
 /**
  * Get or create the main document collection
@@ -33,17 +25,9 @@ export async function getDocumentCollection(): Promise<any> {
     const client = getChromaClient();
 
     try {
-        // Delete existing collection if it exists to avoid dimension mismatch
-        // OpenAI was 1536 dims, Gemini is 768 dims
-        try {
-            await client.deleteCollection({ name: COLLECTION_NAME });
-        } catch (e) {
-            // Ignore if doesn't exist
-        }
-
         return await client.getOrCreateCollection({
             name: COLLECTION_NAME,
-            metadata: { description: 'BITS-GPT institutional knowledge base (Gemini Embeddings)' },
+            metadata: { description: 'BITS-GPT institutional knowledge base (Ollama Embeddings)' },
         });
     } catch (error) {
         console.error('Error creating collection:', error);
@@ -52,17 +36,31 @@ export async function getDocumentCollection(): Promise<any> {
 }
 
 /**
- * Generate embeddings for text using Google Gemini
+ * Generate embeddings for text using Ollama
  */
 export async function generateEmbedding(text: string): Promise<number[]> {
-    const genAI = getGeminiClient();
-    const model = genAI.getGenerativeModel({ model: "embedding-001" });
+    // Use OLLAMA_HOST from env, fallback to localhost
+    const ollamaUrl = process.env.OLLAMA_HOST || process.env.OLLAMA_URL || 'http://localhost:11434';
 
     try {
-        const result = await model.embedContent(text);
-        return result.embedding.values;
+        const response = await fetch(`${ollamaUrl}/api/embeddings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: 'nomic-embed-text',
+                prompt: text
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Ollama API error: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return data.embedding;
     } catch (error: any) {
-        console.error('Error generating embedding:', error);
+        console.error('[CHROMADB] Error generating embedding with Ollama:', error);
+        console.error('[CHROMADB] Ollama URL:', ollamaUrl);
         throw new Error(`Failed to generate embedding: ${error.message}`);
     }
 }

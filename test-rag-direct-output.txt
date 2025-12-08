@@ -1,0 +1,10 @@
+≡ƒöì Testing RAG Search Pipeline Directly
+
+1∩╕ÅΓâú  Testing Ollama embedding generation...
+Γ£à Ollama generated 768-dim embedding
+
+2∩╕ÅΓâú  Testing ChromaDB collection...
+Γ£à Collection exists with 0 documents
+
+ΓÜá∩╕Å  Collection is empty! Run: node scripts/seed-simple.js
+

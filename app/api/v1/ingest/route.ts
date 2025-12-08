@@ -103,7 +103,6 @@ export async function POST(req: NextRequest) {
                 department: metadata.department,
                 tags: metadata.tags || [],
                 isPublic,
-                allowedRoles: allowedRoles as any[],
                 status: DocumentStatus.PROCESSING,
                 createdBy: user.id,
             },
@@ -153,6 +152,7 @@ async function processDocumentAsync(
         }
 
         // Add to vector store
+        console.log(`[INGEST] Adding document ${documentId} to vector store...`);
         const result = await addDocumentToVectorStore({
             documentId,
             title: metadata.title || 'Untitled',
@@ -165,6 +165,7 @@ async function processDocumentAsync(
                 tags: metadata.tags,
             },
         });
+        console.log(`[INGEST] Vector store success: ${result.chunkCount} chunks`);
 
         // Update document status
         await prisma.document.update({
@@ -176,9 +177,11 @@ async function processDocumentAsync(
             },
         });
 
-        console.log(`Document ${documentId} processed successfully: ${result.chunkCount} chunks`);
+        console.log(`[INGEST] Document ${documentId} processed successfully: ${result.chunkCount} chunks`);
     } catch (error) {
-        console.error(`Failed to process document ${documentId}:`, error);
+        console.error(`[INGEST] Failed to process document ${documentId}:`, error);
+        console.error('[INGEST] Error stack:', error.stack);
+        console.error('[INGEST] Error details:', JSON.stringify(error, null, 2));
 
         await prisma.document.update({
             where: { id: documentId },

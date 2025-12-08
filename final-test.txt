@@ -1,0 +1,34 @@
+Γ£à Logged in
+
+≡ƒôñ Sending query: "What are the library hours?"...
+
+Response:
+{
+  "reply": "Based on our documentation:\n\n[1] The library is open Monday to Friday from 8 AM to 10 PM, and on weekends from 9 AM to 6 PM.\nSource: Library Guide\n\n[2] Exam schedules are posted on the university portal 2 weeks before the examination period begins.\nSource: Exam Information\n\n[3] Students can borrow up to 5 books at a time for a period of 2 weeks.\nSource: Library Guide\n\n[4] The cafeteria serves breakfast from 7 AM to 10 AM, lunch from 12 PM to 2 PM, and dinner from 6 PM to 9 PM.\nSource: Cafeteria Guide\n\n**Sources:**\n[1] Library Guide (academic)\n[2] Exam Information (academic)\n[3] Library Guide (academic)\n[4] Cafeteria Guide (facilities)",
+  "sources": [
+    {
+      "type": "document",
+      "title": "Library Guide",
+      "category": "academic"
+    },
+    {
+      "type": "document",
+      "title": "Exam Information",
+      "category": "academic"
+    },
+    {
+      "type": "document",
+      "title": "Library Guide",
+      "category": "academic"
+    },
+    {
+      "type": "document",
+      "title": "Cafeteria Guide",
+      "category": "facilities"
+    }
+  ],
+  "session_id": "cmix0x0ag000ow10onpwi7yzc",
+  "intent": "GENERAL",
+  "tokensUsed": 0,
+  "responseTimeMs": 979
+}
