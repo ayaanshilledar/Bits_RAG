@@ -12,6 +12,7 @@ interface ModalProps {
     confirmText?: string;
     cancelText?: string;
     variant?: 'danger' | 'default';
+    position?: 'center' | 'bottom-right';
     isLoading?: boolean;
 }
 
@@ -24,8 +25,14 @@ export function Modal({
     confirmText = 'Confirm',
     cancelText = 'Cancel',
     variant = 'default',
+    position = 'center',
     isLoading = false,
 }: ModalProps) {
+    const positionClasses = {
+        center: 'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
+        'bottom-right': 'fixed right-6 bottom-6',
+    };
+
     return (
         <AnimatePresence>
             {isOpen && (
@@ -44,7 +51,7 @@ export function Modal({
                         initial={{ opacity: 0, scale: 0.95, y: -20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: -20 }}
-                        className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md p-6 bg-card border border-border shadow-lg rounded-xl"
+                        className={`${positionClasses[position]} z-50 w-full max-w-md p-6 bg-card border border-border shadow-lg rounded-xl`}
                     >
                         <div className="flex items-center gap-4 mb-4">
                             {variant === 'danger' && (
