@@ -4,6 +4,8 @@
 import { useState, useEffect } from 'react';
 import { Send, User, Loader2, LogOut, FileText, CreditCard, BarChart2, Calendar, Book, ArrowUp, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Sidebar } from '@/components/Sidebar';
 import { Modal } from '@/components/ui/Modal';
@@ -430,20 +432,35 @@ export default function HomePage() {
                 {messages.map((message, index) => (
                   <div key={index} className={`flex ${message.role === 'USER' ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[85%] space-y-2 ${message.role === 'USER' ? 'text-right' : 'text-left'}`}>
-                      <div className={`inline-block px-5 py-3 rounded-2xl text-[15px] leading-relaxed ${message.role === 'USER'
+                      <div className={`inline-block px-5 py-3 rounded-2xl text-[15px] leading-relaxed overflow-hidden ${message.role === 'USER'
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-secondary text-secondary-foreground'
                         }`}>
-                        {message.content}
+                        {message.role === 'USER' ? (
+                          message.content
+                        ) : (
+                          <div className="prose prose-sm dark:prose-invert max-w-none break-words">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                              {message.content}
+                            </ReactMarkdown>
+                          </div>
+                        )}
                       </div>
+
+                      {/* Sources Section - Formatted as requested */}
                       {message.role === 'ASSISTANT' && message.sources && message.sources.length > 0 && (
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {message.sources.map((s: any, i: number) => (
-                            <div key={i} className="inline-flex items-center gap-1 px-3 py-1 bg-background border border-border rounded-full text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                              <FileText size={10} />
-                              <span className="truncate max-w-[150px]">{s.title}</span>
-                            </div>
-                          ))}
+                        <div className="mt-2 text-left">
+                          <p className="text-xs font-semibold text-muted-foreground mb-1 ml-1">Sources:</p>
+                          <div className="flex flex-col gap-1">
+                            {message.sources.map((s: any, i: number) => (
+                              <div key={i} className="flex items-start gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors bg-secondary/20 p-2 rounded-lg border border-border/40">
+                                <span className="font-mono text-[10px] bg-secondary px-1 py-0.5 rounded text-secondary-foreground shrink-0">
+                                  [{i + 1}]
+                                </span>
+                                <span className="truncate">{s.title}</span>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>

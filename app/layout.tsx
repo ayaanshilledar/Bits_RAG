@@ -22,8 +22,8 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Scribe-Local - Clinical Reporting System",
-  description: "AI-powered clinical reporting system for doctors and patients",
+  title: "Bits-gpt",
+  description: "AI-powered gpt for Bits",
 };
 
 import { ThemeProvider } from "@/components/theme-provider";
