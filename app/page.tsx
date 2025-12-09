@@ -324,7 +324,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background font-sans">
+    <div className="flex h-screen bg-background font-sans overflow-hidden">
 
       {/* Notifications & Modals */}
       <Toast
@@ -345,52 +345,56 @@ export default function HomePage() {
         isLoading={isDeleting}
       />
 
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm border-b border-border/40">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setIsSidebarOpen(true)}
-              className="md:hidden p-2 -ml-2 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
-            >
-              <Menu size={20} />
-            </button>
+      {/* Sidebar - Fixed/Full Height Layout */}
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        onNewChat={handleNewChat}
+        onSelectSession={handleSelectSession}
+        onDeleteRequest={initialDeleteRequest}
+        currentSessionId={sessionId}
+        sessions={sessions}
+        isLoading={isHistoryLoading}
+        isCollapsed={isSidebarCollapsed}
+        toggleCollapse={toggleSidebarCollapse}
+      />
 
-            <div className="flex items-center gap-2 md:hidden">
-              <span className="font-bold text-lg tracking-tight">BITS-GPT</span>
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 relative">
+
+        {/* Header */}
+        <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm border-b border-border/40 shrink-0">
+          <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setIsSidebarOpen(true)}
+                className="md:hidden p-2 -ml-2 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
+                title="Open Menu"
+              >
+                <Menu size={20} />
+              </button>
+
+              <div className="flex items-center gap-2 md:hidden">
+                <span className="font-bold text-lg tracking-tight">BITS-GPT</span>
+              </div>
             </div>
-            {/* Desktop Logo is in Sidebar now */}
-          </div>
-          <div className="flex items-center gap-4">
-            {user?.role && (
-              <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground">
-                {user.role}
-              </span>
-            )}
-            <ThemeToggle />
-            <button onClick={handleLogout} className="text-sm font-medium text-muted-foreground hover:text-red transition-red">
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
 
-      <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
-        <Sidebar
-          isOpen={isSidebarOpen}
-          onClose={() => setIsSidebarOpen(false)}
-          onNewChat={handleNewChat}
-          onSelectSession={handleSelectSession}
-          onDeleteRequest={initialDeleteRequest}
-          currentSessionId={sessionId}
-          sessions={sessions}
-          isLoading={isHistoryLoading}
-          isCollapsed={isSidebarCollapsed}
-          toggleCollapse={toggleSidebarCollapse}
-        />
+            <div className="flex items-center gap-4">
+              {user?.role && (
+                <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground">
+                  {user.role}
+                </span>
+              )}
+              <ThemeToggle />
+              <button onClick={handleLogout} className="text-sm font-medium text-muted-foreground hover:text-red transition-red">
+                Sign out
+              </button>
+            </div>
+          </div>
+        </header>
 
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col relative w-full h-full overflow-hidden">
+        {/* Chat Content */}
+        <div className="flex-1 overflow-hidden relative flex flex-col">
           <div className="flex-1 overflow-y-auto px-4 md:px-6 py-8">
             <div className="max-w-2xl mx-auto space-y-12">
               {messages.length === 0 && (
@@ -459,7 +463,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="px-4 md:px-6 py-6 bg-background">
+          <div className="px-4 md:px-6 py-6 bg-background shrink-0">
             <div className="max-w-2xl mx-auto relative">
               <form onSubmit={handleSendMessage} className="relative">
                 <input

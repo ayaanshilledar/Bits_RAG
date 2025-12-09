@@ -58,19 +58,38 @@ export function Sidebar({
             >
                 <div className="flex flex-col h-full flex-1 min-h-0">
 
-                    {/* 1. Header & Logo */}
-                    <div className={`pt-6 pb-2 px-4 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+                    {/* 1. Header & Logo & Toggle */}
+                    <div className={`pt-6 pb-2 px-4 flex items-center ${isCollapsed ? 'justify-center flex-col gap-4' : 'justify-between'}`}>
                         <div className="flex items-center gap-3 overflow-hidden">
                             <div className="w-8 h-8 flex-shrink-0 bg-primary/10 text-primary flex items-center justify-center rounded-xl">
-                                {/* Simple Bits Logo / SVG Placeholder */}
+                                {/* Circle Logo */}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                                    <circle cx="12" cy="12" r="10" />
                                 </svg>
                             </div>
                             {!isCollapsed && (
-                                <span className="font-bold text-lg tracking-tight whitespace-nowrap">BITS-GPT</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="font-bold text-lg tracking-tight whitespace-nowrap">BITS-GPT</span>
+                                    <button
+                                        onClick={toggleCollapse}
+                                        className="p-1 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-md transition-colors"
+                                        title="Collapse Sidebar"
+                                    >
+                                        <ChevronLeft size={16} />
+                                    </button>
+                                </div>
                             )}
                         </div>
+
+                        {isCollapsed && (
+                            <button
+                                onClick={toggleCollapse}
+                                className="p-1 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-md transition-colors"
+                                title="Expand Sidebar"
+                            >
+                                <ChevronRight size={16} />
+                            </button>
+                        )}
 
                         {/* Mobile Close */}
                         <button
@@ -164,21 +183,8 @@ export function Sidebar({
                         </div>
                     </div>
 
-                    {/* 4. Resizable/Toggle Button at bottom */}
-                    <div className="p-4 border-t border-border/40">
-                        <button
-                            onClick={toggleCollapse}
-                            className={`w-full flex items-center gap-3 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors
-                 ${isCollapsed ? 'justify-center' : ''}
-               `}
-                            title={isCollapsed ? "Expand" : "Collapse"}
-                        >
-                            <div className="bg-background border border-border/50 p-1 rounded-md shadow-sm">
-                                {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                            </div>
-                            {!isCollapsed && <span className="text-xs font-medium">Collapse Sidebar</span>}
-                        </button>
-                    </div>
+                    {/* Footer - No Toggle Button anymore */}
+                    <div className="p-4" />
 
                 </div>
             </motion.div>
