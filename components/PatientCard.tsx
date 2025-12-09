@@ -19,33 +19,31 @@ interface PatientCardProps {
 export default function PatientCard({ patient, onClick }: PatientCardProps) {
   return (
     <motion.div
-      whileHover={{ y: -2 }}
+      whileHover={{ scale: 1.01 }}
       onClick={onClick}
-      className="bg-white border border-border p-5 
-               hover:border-secondary transition-all cursor-pointer 
-               shadow-sm hover:shadow-md group"
+      className="bg-background border border-border/60 p-4 
+               hover:bg-secondary/30 transition-all cursor-pointer 
+               shadow-none rounded-xl group relative overflow-hidden"
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-surface flex items-center justify-center border border-border group-hover:border-secondary transition-colors">
-            <User className="text-muted group-hover:text-primary transition-colors" size={24} />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-primary tracking-tight">{patient.name}</h3>
-            <p className="text-xs text-secondary font-bold uppercase tracking-wide">ID: {patient.patientId}</p>
-          </div>
+      <div className="flex items-center gap-4">
+        <div className="w-10 h-10 bg-secondary text-secondary-foreground flex items-center justify-center rounded-full shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+          <User size={18} />
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-base font-semibold text-foreground truncate">{patient.name}</h3>
+          <p className="text-xs text-muted-foreground font-mono">ID: {patient.patientId}</p>
         </div>
       </div>
 
-      <div className="space-y-2.5 text-sm text-muted">
-        <div className="flex items-center gap-3">
-          <Phone size={14} className="text-primary/70" />
-          <span className="font-medium">{patient.phone}</span>
+      <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-1.5">
+          <Phone size={12} />
+          <span>{patient.phone}</span>
         </div>
-        {patient.age && (
-          <div className="flex items-center gap-3">
-            <Calendar size={14} className="text-primary/70" />
-            <span className="font-medium uppercase">{patient.age} years • {patient.gender || 'N/A'}</span>
+        {(patient.age || patient.gender) && (
+          <div className="flex items-center gap-1.5">
+            <Calendar size={12} />
+            <span>{patient.age}y • {patient.gender}</span>
           </div>
         )}
       </div>

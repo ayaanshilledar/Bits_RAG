@@ -1,8 +1,13 @@
-// Home Page - Chat Interface for BITS-GPT
+// Minimalist Page - Login
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { Send, Bot, User, Loader2, LogOut, FileText, CreditCard, BarChart2, Calendar, Book } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Send, User, Loader2, LogOut, FileText, CreditCard, BarChart2, Calendar, Book, ArrowUp, Menu } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Sidebar } from '@/components/Sidebar';
+import { Modal } from '@/components/ui/Modal';
+import { Toast, ToastType } from '@/components/ui/Toast';
 
 interface Message {
   role: 'USER' | 'ASSISTANT';
@@ -10,7 +15,15 @@ interface Message {
   sources?: any[];
 }
 
+interface ChatSession {
+  id: string;
+  title: string;
+  createdAt: string;
+}
+
 export default function HomePage() {
+  // Auth State
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [token, setToken] = useState('');
   const [user, setUser] = useState<any>(null);
@@ -21,24 +34,30 @@ export default function HomePage() {
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  // Chat
+  // Chat State
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState('');
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  // Sidebar State
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  // UI State
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [toast, setToast] = useState<{ message: string, type: ToastType, isVisible: boolean }>({
+    message: '',
+    type: 'info',
+    isVisible: false
+  });
 
+  // 1. Initial Auth Check
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  useEffect(() => {
-    // Check if already logged in
     const savedToken = localStorage.getItem('bits_gpt_token');
     const savedUser = localStorage.getItem('bits_gpt_user');
 
@@ -47,35 +66,72 @@ export default function HomePage() {
       setUser(JSON.parse(savedUser));
       setIsLoggedIn(true);
     }
+
+    // Restore sidebar state
+    const savedCollapsed = localStorage.getItem('bits_gpt_sidebar_collapsed');
+    if (savedCollapsed === 'true') {
+      setIsSidebarCollapsed(true);
+    }
+
+    // Stop checking auth
+    setIsAuthChecking(false);
   }, []);
+
+  // 2. Fetch sessions when logged in
+  useEffect(() => {
+    if (isLoggedIn && token) {
+      fetchSessions();
+    }
+  }, [isLoggedIn, token]);
+
+  const toggleSidebarCollapse = () => {
+    const newState = !isSidebarCollapsed;
+    setIsSidebarCollapsed(newState);
+    localStorage.setItem('bits_gpt_sidebar_collapsed', String(newState));
+  };
+
+  const showToast = (message: string, type: ToastType = 'info') => {
+    setToast({ message, type, isVisible: true });
+  };
+
+  const fetchSessions = async () => {
+    setIsHistoryLoading(true);
+    try {
+      const response = await fetch('/api/v1/history', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setSessions(data.sessions || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch sessions:', error);
+    } finally {
+      setIsHistoryLoading(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
     setIsLoggingIn(true);
-
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Login failed');
-      }
-
-      // Save to localStorage
+      if (!response.ok) throw new Error(data.error || 'Login failed');
       localStorage.setItem('bits_gpt_token', data.token);
       localStorage.setItem('bits_gpt_user', JSON.stringify(data.user));
-
       setToken(data.token);
       setUser(data.user);
       setIsLoggedIn(true);
+      showToast('Welcome back!', 'success');
     } catch (error: any) {
       setLoginError(error.message);
+      showToast(error.message, 'error');
     } finally {
       setIsLoggingIn(false);
     }
@@ -89,19 +145,86 @@ export default function HomePage() {
     setIsLoggedIn(false);
     setMessages([]);
     setSessionId('');
+    setSessions([]);
+  };
+
+  const handleNewChat = () => {
+    // Force reset via reload
+    window.location.reload();
+  };
+
+  const handleSelectSession = async (id: string) => {
+    if (id === sessionId) return;
+
+    setSessionId(id);
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/v1/history/${id}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        // UI Format
+        const uiMessages: Message[] = data.session.messages.map((m: any) => ({
+          role: m.role,
+          content: m.content,
+          sources: m.sources,
+        }));
+        setMessages(uiMessages);
+      }
+    } catch (error) {
+      console.error('Failed to load session:', error);
+      showToast('Failed to load chat history', 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // --- Delete Logic ---
+  const initialDeleteRequest = (id: string) => {
+    setSessionToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!sessionToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/v1/history/${sessionToDelete}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (response.ok) {
+        setSessions(prev => prev.filter(s => s.id !== sessionToDelete));
+        if (sessionToDelete === sessionId) {
+          setSessionId('');
+          setMessages([]);
+        }
+        showToast('Chat deleted successfully', 'success');
+      } else {
+        showToast('Failed to delete chat', 'error');
+      }
+    } catch (error) {
+      showToast('An error occurred', 'error');
+    } finally {
+      setIsDeleting(false);
+      setDeleteModalOpen(false);
+      setSessionToDelete(null);
+    }
   };
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!input.trim() || isLoading) return;
 
-    const userMessage: Message = {
-      role: 'USER',
-      content: input,
-    };
-
+    const userMessage: Message = { role: 'USER', content: input };
     setMessages(prev => [...prev, userMessage]);
+
+    const isNewChat = !sessionId;
+    const tempInput = input;
+
     setInput('');
     setIsLoading(true);
 
@@ -113,20 +236,16 @@ export default function HomePage() {
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
-          message: input,
+          message: tempInput,
           session_id: sessionId || undefined,
         }),
       });
-
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to get response');
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to get response');
-      }
-
-      // Save session ID
-      if (data.session_id && !sessionId) {
+      if (data.session_id) {
         setSessionId(data.session_id);
+        if (isNewChat) fetchSessions();
       }
 
       const assistantMessage: Message = {
@@ -134,7 +253,6 @@ export default function HomePage() {
         content: data.reply,
         sources: data.sources || [],
       };
-
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error: any) {
       const errorMessage: Message = {
@@ -147,317 +265,222 @@ export default function HomePage() {
     }
   };
 
-  // Login Screen
+  // 3. Loading Screen (Prevent Flash)
+  if (isAuthChecking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // 4. Login Screen
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="max-w-md w-full">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-none mb-6">
-              <Bot className="w-8 h-8 text-white" />
-            </div>
-            <h1 className="text-4xl font-bold text-primary mb-2 tracking-tight">
-              BITS-GPT
-            </h1>
-            <p className="text-muted font-medium">
-              University Assistant
-            </p>
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          isVisible={toast.isVisible}
+          onClose={() => setToast(prev => ({ ...prev, isVisible: false }))}
+        />
+        <div className="max-w-sm w-full space-y-8">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold tracking-tight text-foreground mb-2">BITS-GPT</h1>
+            <p className="text-muted-foreground">Sign in to continue</p>
           </div>
-
-          {/* Login Card */}
-          <div className="bg-surface rounded-none p-8 border border-border">
-            <h2 className="text-2xl font-bold text-primary mb-8 text-center uppercase tracking-wider text-sm">
-              Authentication
-            </h2>
-
-            <form onSubmit={handleLogin} className="space-y-6">
-              <div>
-                <label className="block text-xs font-bold text-primary mb-2 uppercase tracking-wide">
-                  University Email
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@dubai.bits-pilani.ac.in"
-                  className="w-full px-4 py-3 bg-white border border-border text-primary placeholder-muted/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-primary mb-2 uppercase tracking-wide">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 bg-white border border-border text-primary placeholder-muted/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all"
-                  required
-                />
-              </div>
-
-              {loginError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
-                  {loginError}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isLoggingIn}
-                className="w-full bg-secondary text-primary hover:bg-secondary/90 py-4 font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
-              >
-                {isLoggingIn ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Authenticating...</span>
-                  </>
-                ) : (
-                  <span>Sign In</span>
-                )}
-              </button>
-            </form>
-
-            {/* Test Credentials */}
-            <div className="mt-8 pt-6 border-t border-border">
-              <p className="text-xs font-bold text-primary mb-3 uppercase tracking-wide">
-                Test Account
-              </p>
-              <div className="bg-white p-4 border border-border">
-                <p className="text-sm text-primary font-mono mb-1">
-                  User: test@dubai.bits-pilani.ac.in
-                </p>
-                <p className="text-sm text-primary font-mono">
-                  Pass: password123
-                </p>
-              </div>
-            </div>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email address"
+              className="w-full px-4 py-3 bg-secondary/50 border border-transparent rounded-lg focus:bg-background focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+              required
+            />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full px-4 py-3 bg-secondary/50 border border-transparent rounded-lg focus:bg-background focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+              required
+            />
+            {loginError && <p className="text-destructive text-sm font-medium text-center">{loginError}</p>}
+            <button
+              type="submit"
+              disabled={isLoggingIn}
+              className="w-full bg-primary text-primary-foreground py-3 font-medium rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center"
+            >
+              {isLoggingIn ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Continue'}
+            </button>
+          </form>
+          <div className="text-center text-xs text-muted-foreground mt-8">
+            <p>Test Account: test@dubai.bits-pilani.ac.in / password123</p>
           </div>
         </div>
       </div>
     );
   }
 
-  // Chat Screen
   return (
-    <div className="min-h-screen bg-white flex flex-col">
-      {/* Header */}
-      <header className="bg-white border-b border-border px-6 py-5 sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <div className="w-10 h-10 bg-primary flex items-center justify-center">
-              <Bot className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center space-x-3">
-                <h1 className="text-xl font-bold text-primary tracking-tight">BITS-GPT</h1>
-                {user?.role && (
-                  <span className={`px-2 py-0.5 text-xs font-bold uppercase tracking-wider border ${user.role === 'STUDENT' ? 'bg-blue-50 text-primary border-primary' :
-                    user.role === 'FACULTY' ? 'bg-purple-50 text-purple-900 border-purple-900' :
-                      user.role === 'ADMIN' ? 'bg-green-50 text-green-900 border-green-900' :
-                        'bg-gray-50 text-gray-900 border-gray-900'
-                    }`}>
-                    {user.role}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs font-medium text-muted uppercase tracking-wide mt-0.5">Welcome, {user?.name}</p>
-            </div>
-          </div>
+    <div className="min-h-screen flex flex-col bg-background font-sans">
 
-          <button
-            onClick={handleLogout}
-            className="flex items-center space-x-2 px-5 py-2.5 border border-border text-primary hover:bg-surface transition-colors font-medium text-sm"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Logout</span>
-          </button>
+      {/* Notifications & Modals */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.isVisible}
+        onClose={() => setToast(prev => ({ ...prev, isVisible: false }))}
+      />
+
+      <Modal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={confirmDelete}
+        title="Delete Chat"
+        description="Are you sure you want to delete this conversation? This action cannot be undone."
+        confirmText="Delete"
+        variant="danger"
+        isLoading={isDeleting}
+      />
+
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm border-b border-border/40">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="md:hidden p-2 -ml-2 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
+            >
+              <Menu size={20} />
+            </button>
+
+            <div className="flex items-center gap-2 md:hidden">
+              <span className="font-bold text-lg tracking-tight">BITS-GPT</span>
+            </div>
+            {/* Desktop Logo is in Sidebar now */}
+          </div>
+          <div className="flex items-center gap-4">
+            {user?.role && (
+              <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground">
+                {user.role}
+              </span>
+            )}
+            <ThemeToggle />
+            <button onClick={handleLogout} className="text-sm font-medium text-muted-foreground hover:text-red transition-red">
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto px-6 py-10">
-        <div className="max-w-4xl mx-auto space-y-8">
-          {messages.length === 0 && (
-            <div className="text-center py-16">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-surface rounded-none mb-6">
-                <Bot className="w-10 h-10 text-primary" />
-              </div>
-              <h2 className="text-3xl font-bold text-primary mb-3 tracking-tight">
-                How can I assist you?
-              </h2>
-              <p className="text-muted mb-12 max-w-lg mx-auto">
-                Ask about academic records, fees, schedules, or university policies.
-              </p>
+      <div className="flex-1 flex overflow-hidden">
+        {/* Sidebar */}
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+          onNewChat={handleNewChat}
+          onSelectSession={handleSelectSession}
+          onDeleteRequest={initialDeleteRequest}
+          currentSessionId={sessionId}
+          sessions={sessions}
+          isLoading={isHistoryLoading}
+          isCollapsed={isSidebarCollapsed}
+          toggleCollapse={toggleSidebarCollapse}
+        />
 
-              {/* Example queries */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
-                <button
-                  onClick={() => setInput("What are my outstanding dues?")}
-                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
-                >
-                  <div className="flex items-center space-x-3 mb-2">
-                    <CreditCard className="w-5 h-5 text-secondary" />
-                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
-                      Financials
-                    </p>
-                  </div>
-                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
-                    What are my outstanding dues?
-                  </p>
-                </button>
-
-                <button
-                  onClick={() => setInput("Show me my CGPA and attendance")}
-                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
-                >
-                  <div className="flex items-center space-x-3 mb-2">
-                    <BarChart2 className="w-5 h-5 text-secondary" />
-                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
-                      Academics
-                    </p>
-                  </div>
-                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
-                    Show me my CGPA and attendance
-                  </p>
-                </button>
-
-                <button
-                  onClick={() => setInput("What's my schedule for Monday?")}
-                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
-                >
-                  <div className="flex items-center space-x-3 mb-2">
-                    <Calendar className="w-5 h-5 text-secondary" />
-                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
-                      Timetable
-                    </p>
-                  </div>
-                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
-                    What's my schedule for Monday?
-                  </p>
-                </button>
-
-                <button
-                  onClick={() => setInput("What are the library rules?")}
-                  className="group p-6 bg-surface border border-transparent hover:border-secondary transition-all text-left"
-                >
-                  <div className="flex items-center space-x-3 mb-2">
-                    <Book className="w-5 h-5 text-secondary" />
-                    <p className="text-sm font-bold text-primary uppercase tracking-wide">
-                      Information
-                    </p>
-                  </div>
-                  <p className="text-sm text-muted group-hover:text-primary transition-colors">
-                    What are the library rules?
-                  </p>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex ${message.role === 'USER' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div className={`flex space-x-4 max-w-3xl ${message.role === 'USER' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-                {/* Avatar */}
-                <div className={`flex-shrink-0 w-10 h-10 flex items-center justify-center ${message.role === 'USER'
-                  ? 'bg-secondary text-primary'
-                  : 'bg-primary text-white'
-                  }`}>
-                  {message.role === 'USER' ? (
-                    <User className="w-5 h-5" />
-                  ) : (
-                    <Bot className="w-5 h-5" />
-                  )}
-                </div>
-
-                {/* Message Content */}
-                <div className={`flex-1 ${message.role === 'USER' ? 'text-right' : ''}`}>
-                  <div className={`inline-block px-6 py-4 ${message.role === 'USER'
-                    ? 'bg-surface border-l-4 border-secondary text-primary'
-                    : 'bg-white border border-border text-primary'
-                    }`}>
-                    <p className="text-base leading-relaxed whitespace-pre-wrap">{message.content}</p>
-                  </div>
-
-                  {/* Sources */}
-                  {message.sources && message.sources.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-xs font-bold text-muted mb-2 uppercase tracking-wide">References</p>
-                      <div className="flex flex-wrap gap-2">
-                        {message.sources.map((source: any, idx: number) => (
-                          <div
-                            key={idx}
-                            className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-surface border border-border text-xs font-medium text-primary hover:border-secondary transition-colors"
-                          >
-                            <FileText className="w-3 h-3 text-muted" />
-                            <span>{source.title}</span>
-                          </div>
-                        ))}
-                      </div>
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col relative w-full h-full overflow-hidden">
+          <div className="flex-1 overflow-y-auto px-4 md:px-6 py-8">
+            <div className="max-w-2xl mx-auto space-y-12">
+              {messages.length === 0 && (
+                <div className="py-20 text-center space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="flex justify-center mb-4">
+                    <div className="w-16 h-16 bg-secondary/30 text-primary flex items-center justify-center rounded-2xl">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-circle">
+                        <circle cx="12" cy="12" r="10" />
+                      </svg>
                     </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {isLoading && (
-            <div className="flex justify-start">
-              <div className="flex space-x-4 max-w-3xl">
-                <div className="w-10 h-10 bg-primary flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-white" />
-                </div>
-                <div className="bg-white border border-border px-6 py-4">
-                  <div className="flex space-x-1.5">
-                    <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                    <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                    <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                  </div>
+                  <h2 className="text-3xl font-semibold tracking-tight text-foreground">How can I help you?</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+                    {[
+                      "What are my outstanding dues?",
+                      "Show me my CGPA",
+                      "My schedule for Monday?",
+                      "Library rules"
+                    ].map((q) => (
+                      <button
+                        key={q}
+                        onClick={() => setInput(q)}
+                        className="p-4 text-sm text-left bg-secondary/30 hover:bg-secondary/60 rounded-xl transition-colors text-muted-foreground hover:text-foreground"
+                      >
+                        {q}
+                      </button>
+                    ))}
                   </div>
                 </div>
+              )}
+
+              <div className="space-y-8 pb-4">
+                {messages.map((message, index) => (
+                  <div key={index} className={`flex ${message.role === 'USER' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[85%] space-y-2 ${message.role === 'USER' ? 'text-right' : 'text-left'}`}>
+                      <div className={`inline-block px-5 py-3 rounded-2xl text-[15px] leading-relaxed ${message.role === 'USER'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-secondary text-secondary-foreground'
+                        }`}>
+                        {message.content}
+                      </div>
+                      {message.role === 'ASSISTANT' && message.sources && message.sources.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {message.sources.map((s: any, i: number) => (
+                            <div key={i} className="inline-flex items-center gap-1 px-3 py-1 bg-background border border-border rounded-full text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                              <FileText size={10} />
+                              <span className="truncate max-w-[150px]">{s.title}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {isLoading && (
+                  <div className="flex justify-start">
+                    <div className="bg-secondary text-secondary-foreground px-5 py-4 rounded-2xl rounded-tl-sm flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 bg-primary/50 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-1.5 h-1.5 bg-primary/50 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-1.5 h-1.5 bg-primary/50 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                  </div>
+                )}
+                <div ref={(el) => { if (el) el.scrollIntoView({ behavior: 'smooth' }); }} />
               </div>
             </div>
-          )}
+          </div>
 
-          <div ref={messagesEndRef} />
-        </div>
-      </div>
-
-      {/* Input Area */}
-      <div className="border-t border-border bg-white px-6 py-6 sticky bottom-0">
-        <div className="max-w-4xl mx-auto">
-          <form onSubmit={handleSendMessage} className="flex space-x-4">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Type your query here..."
-              className="flex-1 px-6 py-4 bg-surface border border-border text-primary placeholder-muted focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all font-medium"
-              disabled={isLoading}
-            />
-            <button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-              className="px-8 py-4 bg-secondary text-primary font-bold uppercase tracking-wider hover:bg-secondary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-            >
-              <Send className="w-5 h-5" />
-            </button>
-          </form>
-
-          <div className="flex items-center justify-center space-x-4 mt-3">
-            <p className="text-xs font-medium text-muted uppercase tracking-wide">
-              {user?.role === 'STUDENT' ? 'Student Access' : 'Secure System'}
-            </p>
-            <span className="text-border">|</span>
-            <p className="text-xs font-medium text-muted uppercase tracking-wide">
-              Rate Limit: {user?.role === 'STUDENT' ? '50/hr' : 'Unlimited'}
-            </p>
+          <div className="px-4 md:px-6 py-6 bg-background">
+            <div className="max-w-2xl mx-auto relative">
+              <form onSubmit={handleSendMessage} className="relative">
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Message BITS-GPT..."
+                  className="w-full px-5 py-4 pr-14 bg-secondary/30 rounded-2xl border-none focus:ring-1 focus:ring-primary/20 outline-none text-base placeholder:text-muted-foreground/60 transition-all font-medium"
+                  disabled={isLoading}
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || isLoading}
+                  className="absolute right-2 top-2 p-2 bg-primary text-primary-foreground rounded-xl hover:opacity-90 disabled:opacity-0 disabled:pointer-events-none transition-all duration-200"
+                >
+                  <ArrowUp size={20} />
+                </button>
+              </form>
+              <div className="text-center mt-3">
+                <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider opacity-60">AI can make mistakes. Check important info.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

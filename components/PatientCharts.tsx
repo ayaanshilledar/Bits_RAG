@@ -76,21 +76,25 @@ export default function PatientCharts({ patientId, role = 'patient' }: PatientCh
 
   const getChartColor = (type: string): string => {
     const colors: Record<string, string> = {
-      glucose: '#10B981', // Emerald Green (Success)
-      blood_pressure: '#EF4444', // Red (Alert)
-      heart_rate: '#3B82F6', // Blue (Primary)
+      glucose: '#10B981', // Emerald
+      blood_pressure: '#FF3B30', // Primary Red
+      heart_rate: '#FFCC00', // Secondary Yellow (might need contrast, check usage)
       weight: '#8B5CF6', // Purple
-      cholesterol: '#F59E0B', // Amber (Warning)
+      cholesterol: '#F59E0B', // Amber
     };
-    return colors[type] || '#1A365D';
+    // Ensure Heart Rate is visible if it's yellow. If on white background, it's okay but might be light.
+    // Let's use a darker yellow/orange for charts to ensure visibility on white.
+    if (type === 'heart_rate') return '#FF9500'; // Orange instead of bright yellow for visibility
+
+    return colors[type] || '#8E8E93';
   };
 
   if (loading) {
     return (
       <div className="h-full flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-          <div className="text-muted font-bold text-sm uppercase tracking-wide">Loading charts...</div>
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-4 border-secondary border-t-primary rounded-full animate-spin shadow-lg"></div>
+          <div className="text-primary font-black text-sm uppercase tracking-widest">Loading Vitals...</div>
         </div>
       </div>
     );
@@ -98,14 +102,14 @@ export default function PatientCharts({ patientId, role = 'patient' }: PatientCh
 
   if (charts.length === 0) {
     return (
-      <div className="h-full flex items-center justify-center p-8 text-center">
-        <p className="text-muted font-medium">No health data available for visualization.</p>
+      <div className="h-full flex items-center justify-center p-8 text-center bg-surface m-4 rounded-3xl border-2 border-border border-dashed">
+        <p className="text-muted font-bold uppercase tracking-wide">No health data available.</p>
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto space-y-6 p-1">
+    <div className="h-full overflow-y-auto space-y-8 p-2">
       {charts.map((chart) => (
         <ChartCard
           key={chart.type}
